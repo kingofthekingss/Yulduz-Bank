@@ -1,58 +1,148 @@
 # Yulduz Bank
 
-Учебный симулятор для SFT6212, IITU, тема №23. Основа проекта — Tarlimo/online-banking-fraud-detection, версия dbbcb4b. Деньги, карточные операции и внешние уведомления виртуальные. Используйте вымышленные данные и отдельные учебные пароли.
+[![Tests](https://github.com/kingofthekingss/Yulduz-Bank/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/kingofthekingss/Yulduz-Bank/actions/workflows/tests.yml)
 
-## Запуск с Mac
+A customer sends a transfer from a phone. A bank analyst sees a live alert on a laptop, checks which rule stopped the payment and asks the customer to confirm what happened. Yulduz Bank lets you follow both sides of that investigation from the same local server.
 
-1. Подключите Mac и телефон к одной доверенной сети Wi-Fi, которая разрешает прямую связь между устройствами.
-2. Откройте Start-Yulduz.command. На новом Mac нужны Python 3.12 и интернет для установки пакетов. После установки приложение работает по локальной сети без внешних сервисов.
-3. Откройте http://127.0.0.1:8012/admin на Mac. При первом запуске задайте логин Super Admin от трёх символов и собственный пароль от восьми символов. Общего пароля нет. Клиентский логин и логин сотрудника независимы.
-4. На странице «Мониторинг» включите звук кнопкой динамика и откройте QR-код. Телефон подключается по адресу из QR. Если Mac меняет сеть, сервер переподключается и выдаёт новый адрес. Сканируйте актуальный QR-код заново. Браузер телефона привязывает сессию к адресу сервера.
-5. На телефоне введите вымышленные имя и фамилию. У гостя есть обычные права клиента, стартовая карта с $15 000 и собственная история. Новый гостевой вход создаёт новый профиль. Гостевая сессия действует до выхода или истечения 8 часов. После выхода история остаётся у администратора.
-6. Завершить сервер можно через Ctrl+C в запустившем его терминале. Если браузер не подключается, убедитесь, что устройства в одной сети и в ней нет изоляции клиентов. Проверьте разрешение входящих подключений Python в macOS. Не отключайте брандмауэр.
+**IITU · SFT6212 Design Pattern · Topic 23 · Online Banking and Fraud Detection System**
 
-Вручную из папки приложения на macOS или Linux
+[Download ZIP](https://github.com/kingofthekingss/Yulduz-Bank/archive/refs/heads/main.zip) · [Quick start](#quick-start) · [Live demo](#live-demo) · [Architecture and UML](docs/architecture.md) · [Security](SECURITY.md)
+
+> [!IMPORTANT]
+> This is a classroom simulator. Use fictional names, disposable passwords and virtual funds. Keep the server on your computer or a trusted private network.
+
+## Features
+
+- **Accounts and cards.** Manage debit, credit and multi-currency cards. Freeze a card, check its status and review receipts.
+- **Transfers.** Move funds between your own cards or send USD to another profile by login or 12-digit number. Both customers see the same transaction reference.
+- **Top-ups.** Request a credit to an active card. Staff can approve it or decline with a reason.
+- **Sign-in.** Registered customers can enable authenticator-based MFA and save a single-use backup code. Phone guests have a separate sign-in flow.
+- **Fraud checks.** Inspect the balance, amount limit, location and device/time checks in order. Staff can distinguish a rejected payment from confirmed fraud.
+- **Investigations.** Assign a case, set priority, ask for a customer response, classify the outcome and review its timeline.
+- **Live monitoring.** WebSocket updates refresh open dashboards. The simulator can generate synthetic risk signals for a demonstration.
+
+## Quick start
+
+Use **Python 3.12**. Download and extract the [source ZIP](https://github.com/kingofthekingss/Yulduz-Bank/archive/refs/heads/main.zip), then open a terminal in the folder containing `serve.py`. Alternatively, use Git.
+
+```sh
+git clone https://github.com/kingofthekingss/Yulduz-Bank.git
+cd Yulduz-Bank
+```
+
+Choose one set of commands below. The first setup needs internet access for Python packages. The UI assets ship with the repository. No Node.js build or separate database server is required.
+
+### Windows
+
+Install [Python for Windows](https://www.python.org/downloads/windows/) with the Python launcher. Run in PowerShell.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe serve.py --local
+```
+
+### macOS
+
+Install [Python for macOS](https://www.python.org/downloads/macos/) and run in Terminal.
 
 ```sh
 python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python serve.py
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python serve.py --local
 ```
 
-Для полностью автономного режима без сетевого доступа с телефона выполните `python serve.py --local`. Тесты запускаются командой `python -m pytest -q`.
+For a **phone demo**, [Start-Yulduz.command](Start-Yulduz.command) also sets up the environment and opens the staff console with LAN access. Stop any local-only server first.
 
-## Демонстрация за две минуты
+### Linux
 
-1. В телефоне откройте «Переводы». С дебетовой карты 1001 отправьте $500 контакту Daniyar. На Mac появится успешная операция.
-2. С той же карты отправьте $12 500. При исходном лимите $10 000 достаточно средств, но второе правило остановит перевод. У сотрудника появится уведомление. Если отправить $15 000 после первого перевода, проверка остатка остановит его раньше.
-3. Перейдите из уведомления в операцию. В разделе «Разработчик» разверните путь проверки. Выберите класс и обоснуйте его в комментарии. Само превышение лимита не доказывает мошенничество. Для показа подтверждённого случая договоритесь с участником, что перевод был без его согласия.
-4. Нажмите «Заморозить». В телефоне статус обновится, при повторном переводе с этой карты сработает AccountAccessProxy. Клиент не может снять блокировку банка. На Mac в «Счета и карты» разморозьте нужную карту по имени и логину клиента. Повторите обычный перевод.
-5. Проверьте жалобу на уже проведённую операцию. В истории на телефоне откройте квитанцию и отметьте операцию как подозрительную. Она попадёт в очередь проверки на Mac. Классификация не меняет исходное списание и не выполняет возврат денег.
+Install Python 3.12 with `venv` support. On Ubuntu 24.04 the packages are `python3.12` and `python3.12-venv`.
 
-## Переводы, пополнения и расследования
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python serve.py --local
+```
 
-- В «Переводах» укажите логин получателя или его уникальный 12-значный номер из раздела «Как получить перевод». По логину выбирается первая активная дебетовая карта. Проверьте имя и последние цифры в подтверждении. Оба профиля должны быть на одном сервере. Для проверки на одном компьютере используйте два разных браузера или приватное окно. Внутренние номера вида DEB-1001 могут повторяться, для внешнего перевода они не подходят.
-- В «Пополнении» выберите активную карту и сумму в USD. Заявка попадёт в «Пополнения» сотрудника. Admin и Super Admin могут одобрить её или указать причину отказа. Аналитик только просматривает заявки. Закрытые и замороженные карты зачисление не принимают.
-- В «Расследованиях» видны дела по срабатываниям и жалобам. Открыть дело вручную можно из «Все переводы». Выберите ответственного, приоритет, статус и класс. Внутренний комментарий видят сотрудники. При выборе «Ждём клиента» задайте отдельный вопрос. Входящее уведомление открывает квитанцию клиента с полем ответа. После ответа дело возвращается в работу. Для перевода между профилями вопрос адресован отправителю. Решение по делу не отменяет и не повторяет списание. Закрытое дело можно возобновить.
-- Логика этих трёх процессов находится в app/workflows.py. Одно зачисление между профилями учитывается в общей статистике один раз.
+### First sign-in
 
-## Полномочия и хранение данных
+| Page | What to do |
+| --- | --- |
+| [Customer](http://127.0.0.1:8012/) | Create a profile or select the built-in demo. Use a registered profile to try MFA. |
+| [Staff](http://127.0.0.1:8012/admin) | On first launch, create the Super Admin with a login of at least 3 characters and a password of at least 8. There is no shared password. |
+| [Presentation](http://127.0.0.1:8012/admin#presentation) | Sign in as Super Admin to open the 12-slide walkthrough and print it to PDF. |
 
-- На Mac клиентский кабинет доступен по адресу http://127.0.0.1:8012/. Есть регистрация с паролем, профиль demo и подключение TOTP в настройках зарегистрированного пользователя. Одноразовый резервный код требуется сохранить отдельно.
-- По Wi-Fi доступен гостевой клиентский интерфейс. Сеть использует HTTP и WS без шифрования. Любой участник этой сети, знающий адрес, может создать гостевой профиль. Банковские реквизиты и настоящие персональные данные не вводите. Административный API проверяет локальный адрес и авторизацию сотрудника на сервере.
-- Super Admin управляет правилами и сотрудниками, открывает симулятор, техническую трассировку и презентацию. Admin управляет доступом клиентов и картами. Аналитик проверяет операции и оставляет решения. Доступ к сотрудникам настраивается через отдельные логины в разделе «Сотрудники». Ограничения также проверяет сервер.
-- Блокировка профиля завершает его сессии. Для обратимого показа с гостем блокируйте карту. Пользовательский профиль с паролем после восстановления доступа может войти повторно.
-- Клиентские уведомления, заключения и журнал сохраняются в yulduz.sqlite3. Не передавайте файл другим участникам. Ключи TOTP хранятся локально без шифрования. WebSocket сообщает о новых событиях и повторно подключается при разрыве. Пока страница закрыта, системные push-уведомления не отправляются. SMS и email имитируются внутри банка.
-- Все балансы в USD. Мультивалютная карта допускает выплату контакту в USD, EUR, GBP и KZT по учебным курсам. Комиссия за обмен 1,5%. По кредитной карте начисляется кешбэк 1% до $20 за успешный перевод контакту. Учебные контакты виртуальные. Переводы между своими картами и между профилями Yulduz Bank меняют оба баланса.
+The customer interface supports English and Russian. The staff console is in Russian. Customer and staff accounts are separate. Stop the server with `Ctrl+C`. Restart with the last command for your OS.
 
-## Архитектура и защита
+## Live demo
 
-- app/module1_creational — Factory Method и Builder.
-- app/module2_structural — Facade и Protection Proxy. Исходная монолитная реализация в legacy/bad_transfer.py.
-- app/module3_behavioral — Chain of Responsibility и Observer.
-- app/bank.py — State для состояния карты и Decorator для кешбэка.
-- app/main.py — Strategy для приложения-аутентификатора и одноразового резервного кода.
-- app/operations.py — Command для блокировки карты и рассмотрения операций. WebSocketObserver наблюдает за версиями записей SQLite и отправляет сигнал браузеру. Браузер получает свежие данные только в рамках своей роли. На клиенте нет выбора технических параметров, а в симуляторе они относятся к отдельному профилю demo. Сигналы рискованного адреса, нового устройства и ночи в симуляторе синтетические.
-- В разделе «Презентация» доступны 12 экранов с переключателем языка и печатью в PDF. Интерфейс сотрудников на русском. Клиентский интерфейс поддерживает русский и английский. Системные сообщения сервера могут быть на русском.
-- static/ui — веб-интерфейс, шрифт Manrope и иконки Lucide с лицензиями. Схемы в diagrams показывают исходную архитектуру и расширения. app/course_demo.py и static/index.html оставлены для сравнения.
+For one computer, keep `--local` and open the customer and staff pages. For two customer profiles, use separate browser profiles or a private window.
+
+**To add a phone**, stop the server, connect both devices to the same trusted Wi-Fi and run the last command again **without** `--local`. In the staff console, open Monitoring (Мониторинг), enable sound if desired and scan the join QR code. The terminal also prints the phone URL ending in `/join`. Enter fictional guest details. Staff access stays on the host computer.
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | Start with a fresh guest. Send $500 from debit card 1001 to Daniyar. | The payment succeeds. The starting $15,000 balance covers the next attempt. |
+| 2 | Send $12,500 from the same card with the default $10,000 limit. | The balance check passes. The amount rule stops the payment and the staff console receives an alert. |
+| 3 | Open Investigations (Расследования), assign the case and request confirmation. | The sender can reply from the receipt. The reply returns the case to investigation. |
+| 4 | Review the reply and record the outcome. | The case timeline changes. Classification alone does not refund or repeat a payment. |
+
+A limit breach is a reason to investigate. It does not prove fraud. To demonstrate a bank freeze, freeze the guest's **card** and try a small transfer. Release the card from the staff console afterwards.
+
+If the phone cannot connect, check that the terminal printed a LAN address, both devices can communicate and the firewall permits Python on the private network. After a Wi-Fi change, scan the new QR code. Guest sessions last up to eight hours. Signing in as a new guest creates a new profile.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Customer[Customer browser] --> API[FastAPI]
+    Staff[Local staff console] --> API
+    API --> Bank[Banking facade and fraud rules]
+    API --> Cases[Transfers and case management]
+    Cases --> Bank
+    API --> DB[(SQLite)]
+    DB -. revision .-> Live[WebSocket observer]
+    Live -. refresh .-> Customer
+    Live -. refresh .-> Staff
+```
+
+The [architecture guide](docs/architecture.md) maps ten GoF patterns to the code and includes a class diagram, a transfer sequence, the database structure and the case lifecycle.
+
+| Path | Responsibility |
+| --- | --- |
+| [serve.py](serve.py) | Local startup, network selection and port binding |
+| [app/main.py](app/main.py) | FastAPI endpoints, customer sessions, MFA and database transactions |
+| [app/bank.py](app/bank.py) | Cards, balances, currency conversion and rewards |
+| [app/operations.py](app/operations.py) | Staff roles, rules, audit log and live updates |
+| [app/workflows.py](app/workflows.py) | Recipient lookup, transfers, top-ups and investigations |
+| [static/ui](static/ui) | Browser interface, styles, fonts and icons |
+| [legacy](legacy) · [diagrams](diagrams) | Original implementation and design references |
+
+## Tests
+
+Run from the project root after setup.
+
+```powershell
+# Windows
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+```sh
+# macOS and Linux
+.venv/bin/python -m pytest -q
+```
+
+The [test suite](tests) covers pattern behavior, API integration, roles, live events and customer workflows. [GitHub Actions](.github/workflows/tests.yml) runs it on all three operating systems with Python 3.12.
+
+## Limits and data
+
+- SQLite stores local profiles and history in `yulduz.sqlite3`. Set `YULDUZ_DB` to select another database and `YULDUZ_PORT` to change the default port, 8012.
+- Balances use USD. Simulated contact payouts support USD, EUR, GBP and KZT at fixed rates with a 1.5% exchange fee. Eligible credit card payments to contacts earn 1% cashback capped at $20.
+- SMS, email and security team notifications are simulated. Live alerts require an open browser. There is no external payment provider.
+- Read the [security policy](SECURITY.md) before sharing access or reporting a concern.
+
+## Help and credits
+
+Use [Issues](https://github.com/kingofthekingss/Yulduz-Bank/issues) for non-sensitive questions. See [Contributing](CONTRIBUTING.md) for the review checklist.
+
+Yulduz Bank extends the [original course project](https://github.com/Tarlimo/online-banking-fraud-detection/tree/dbbcb4bb3cf1ea9550c37ec4f5d21bcc52ec15e5). The interface bundles [Manrope](static/ui/MANROPE-LICENSE) and [Lucide](static/ui/LUCIDE-LICENSE) under their respective licenses.
