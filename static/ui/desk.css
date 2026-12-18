@@ -175,3 +175,56 @@ dialog {
   flex: 1;
   min-width: 155px;
 }
+.risk-chart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 20px 0;
+}
+.risk-ring {
+  width: 128px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 15px;
+  box-sizing: border-box;
+}
+.risk-ring > div {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 21px;
+}
+.risk-chart ul {
+  flex: 1 1 190px;
+  margin: 0;
+  padding: 0;
+}
+.risk-chart li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.risk-chart i {
+  flex: 0 0 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.risk-chart b {
+  margin-left: auto;
+}
+.risk-sum {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.risk-sum strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 19px;
+}

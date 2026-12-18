@@ -1,19 +1,9 @@
-"""Generate the formal academic report `report/Final_Report_Online_Banking.docx`.
-
-Strictly adheres to SFT6212 Software Design Patterns (IITU, 2026) formatting rules:
-- Page size: A4 (21.0 cm x 29.7 cm), 2.5 cm margins on all four sides
-- Font: Times New Roman, 14 pt
-- Line spacing: 1.0 (single)
-- Mandatory page numbering (suppressed on Title Page)
-- Embedded UML diagrams (class_diagram.png, sequence_diagram.png) with captions & in-text references
-- Numbered tables with captions & in-text references
-- 15-20 pages of main body text (excluding Title Page, tables, and References)
-- Exact Title Page placeholders for manual completion
-"""
+"""Build the Yulduz Bank course report for team review."""
 
 from __future__ import annotations
 
 from pathlib import Path
+from textwrap import dedent
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -101,9 +91,8 @@ def configure_document() -> Document:
 
 
 def add_section_heading(doc: Document, text: str, page_break_before: bool = False) -> None:
-    if page_break_before:
-        doc.add_page_break()
     p = doc.add_paragraph()
+    p.paragraph_format.page_break_before = page_break_before
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     p.paragraph_format.line_spacing = 1.0
     p.paragraph_format.space_before = Pt(10)
@@ -169,6 +158,12 @@ def add_bullet(doc: Document, bold_prefix: str, text: str) -> None:
     r.font.size = Pt(14)
 
 
+def source_excerpt(path: str, start: str, stop: str) -> str:
+    source = (ROOT / path).read_text(encoding="utf-8")
+    first = source.index(start)
+    return dedent(source[first:source.index(stop, first + len(start))]).rstrip()
+
+
 def add_code_block(doc: Document, title: str, code: str) -> None:
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -184,6 +179,7 @@ def add_code_block(doc: Document, title: str, code: str) -> None:
 
     table = doc.add_table(rows=1, cols=1)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
     cell = table.cell(0, 0)
     set_cell_shading(cell, "F1F5F9")
     set_table_borders(table)
@@ -208,6 +204,7 @@ def add_figure(doc: Document, image_path: Path, caption: str, width_inches: floa
     p_img.paragraph_format.space_before = Pt(6)
     p_img.paragraph_format.space_after = Pt(4)
     p_img.paragraph_format.keep_with_next = True
+    p_img.paragraph_format.line_spacing = 1.0
     run = p_img.add_run()
     run.add_picture(str(image_path), width=Inches(width_inches))
 
@@ -243,6 +240,9 @@ def add_styled_table(
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_borders(table)
 
+    table.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
+    for row in table.rows:
+        row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
     hdr_cells = table.rows[0].cells
     for idx, text in enumerate(headers):
         set_cell_shading(hdr_cells[idx], "1E293B")
@@ -292,24 +292,25 @@ def build_title_page(doc: Document) -> None:
     centered("International Information Technology University (IITU)", 15, True, 6)
     centered("Department of Cybersecurity", 14, False, 36)
 
-    centered("FINAL COURSE PROJECT REPORT", 16, True, 10)
+    centered("FINAL COURSE PROJECT REPORT — REVIEW DRAFT", 16, True, 10)
     centered("Course: SFT6212 Software Design Patterns", 14, True, 18)
     centered("Project Title:", 14, False, 6)
     centered("Online Banking and Fraud Detection System", 18, True, 6)
     centered("(Topic #23 — Creational, Structural, and Behavioral GoF Patterns)", 13, False, 48)
 
     meta_lines = [
-        ("Group: ", "[INSERT GROUP NAME]"),
+        ("Group: ", "SIS-2414"),
         ("Students:", ""),
-        ("   1. ", "[INSERT STUDENT 1 FULL NAME]"),
-        ("   2. ", "[INSERT STUDENT 2 FULL NAME]"),
-        ("   3. ", "[INSERT STUDENT 3 FULL NAME]"),
-        ("Instructor: ", "[INSERT INSTRUCTOR FULL NAME]"),
+        ("   1. ", "Samir Oshametov"),
+        ("   2. ", "Tarlan Yerbulat"),
+        ("   3. ", "Anuar Omraliyev"),
+        ("Instructor: ", "Olimzhan Baimuratov"),
+        ("Practical instructor: ", "Shyryn Akimbai"),
     ]
     for label, value in meta_lines:
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        p.paragraph_format.left_indent = Cm(6.5)
+        p.paragraph_format.left_indent = Cm(3)
         p.paragraph_format.line_spacing = 1.0
         p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.space_after = Pt(6)
@@ -322,7 +323,7 @@ def build_title_page(doc: Document) -> None:
             rv.font.name = "Times New Roman"
             rv.font.size = Pt(14)
 
-    for _ in range(7):
+    for _ in range(2):
         doc.add_paragraph()
 
     centered("Almaty, 2026", 14, True, 0)
@@ -344,15 +345,15 @@ def build_report() -> None:
     add_subsection_heading(doc, "1.1 Relevance of the Topic")
     add_body_paragraph(
         doc,
-        "Digital financial services have become the primary channel through which individuals, small businesses, and multinational enterprises execute daily monetary transfers. Instant peer-to-peer settlements, revolving credit lines, and cross-border multi-currency disbursements now clear within milliseconds across web and mobile banking ecosystems. However, the rapid expansion of real-time online banking has simultaneously broadened the attack surface for organized financial cybercrime. Account takeover (ATO), credential stuffing, automated money-mule transfers, anomalous late-night withdrawals from unrecognized endpoints, and Anti-Money Laundering (AML) threshold evasion represent persistent threats that cost global financial institutions tens of billions of dollars every year.",
+        'A transfer can fail for several reasons. The sender may lack funds, a card may be frozen, or a risk rule may flag the device. In a training system each outcome needs an explanation that a student can trace from the interface to the code.',
     )
     add_body_paragraph(
         doc,
-        "From a software architecture perspective, online banking and fraud detection platforms sit at the intersection of two competing engineering pressures: ironclad transactional integrity and continuous security policy evolution. On the product side, banks continuously expand their catalog of account types—debit accounts, overdraft-backed credit accounts, and multi-currency foreign-exchange accounts—each governed by distinct fee schedules, balance invariants, and eligibility rules. On the cybersecurity side, fraud analysts and regulatory frameworks such as the Payment Card Industry Data Security Standard (PCI DSS v4.0), the Financial Action Task Force (FATF) AML recommendations, and the OWASP Application Security Verification Standard (ASVS) mandate rapid adaptation of risk rules, mandatory access control enforcement, immutable audit logging, and real-time multi-channel alerting.",
+        'Account types and risk policies evolve independently. A credit account may allow an overdraft while a debit account requires an available balance. A change in the amount limit should leave both account implementations intact. The project uses the GoF vocabulary (Gamma et al., 1994) to describe these boundaries.',
     )
     add_body_paragraph(
         doc,
-        "When financial organizations implement these requirements inside monolithic, tightly coupled procedural routines, every regulatory update or product launch requires modifying core ledger logic. Such structural fragility leads to high cyclomatic complexity, duplicated alerting code, untestable conditional pyramids, and elevated regression risk during security incidents. Applying classical Gang of Four (GoF) software design patterns alongside the four Object-Oriented Programming (OOP) pillars and all five SOLID principles resolves this architectural conflict. By separating object instantiation, transaction assembly, security proxying, workflow orchestration, sequential fraud evaluation, and multi-channel alerting into loosely coupled components, software teams achieve both strict financial correctness and rapid security extensibility.",
+        'The application uses fictional balances and simulated notification channels. The learning objective is to explain which component made a decision and how to verify it with a repeatable test.',
     )
 
     add_subsection_heading(doc, "1.2 Threat Landscape and Functional Scope")
@@ -384,36 +385,36 @@ def build_report() -> None:
     add_subsection_heading(doc, "1.3 Project Goal and Objectives")
     add_body_paragraph(
         doc,
-        "The overarching goal of this final course project is to architect, implement, rigorously test, and critically evaluate a modular Online Banking and Fraud Detection System (Topic #23) in Python 3.11+ and FastAPI that systematically integrates six GoF design patterns—two Creational, two Structural, and two Behavioral—while strictly adhering to OOP pillars and all five SOLID principles, and proving measurable maintainability gains through a formal Before-vs.-After refactoring case study.",
+        'Yulduz Bank is a training application for studying how account creation, transfer authorization and fraud review interact. The project demonstrates ten GoF patterns across two creational, three structural and five behavioral examples.',
     )
     add_body_paragraph(
         doc,
-        "To achieve this goal with strict workload balance across our three-student team, we established six concrete engineering objectives:",
+        'The project has six engineering objectives.',
     )
     add_bullet(
         doc,
-        "Objective 1 — Creational Module (Member 1): ",
+        "Objective 1 — Creational Module: ",
         "Build a polymorphic account hierarchy (DebitAccount, CreditAccount, MultiCurrencyAccount) instantiated through the Factory Method pattern (AccountFactory), and assemble complex, risk-annotated Transaction objects via a fluent Builder pattern (TransactionBuilder).",
     )
     add_bullet(
         doc,
-        "Objective 2 — Structural Module (Member 2): ",
+        "Objective 2 — Structural Module: ",
         "Interpose a Protection Proxy (AccountAccessProxy) enforcing freeze checks, role-based access control (RBAC), and comprehensive audit logging in front of real Account objects, and expose a clean BankingFacade that shields the FastAPI REST layer from subsystem orchestration.",
     )
     add_bullet(
         doc,
-        "Objective 3 — Behavioral Module (Member 3): ",
+        "Objective 3 — Behavioral Module: ",
         "Construct a four-stage Chain of Responsibility fraud detection pipeline (BalanceCheckHandler, AmountLimitHandler, GeoLocationHandler, DeviceAndTimeHandler) returning rich execution traces, paired with an Observer notification manager dispatching real-time SMS, Email, and SOC security tickets.",
     )
     add_bullet(
         doc,
         "Objective 4 — Mandatory Refactoring Showcase: ",
-        "Author a realistic legacy monolithic function (legacy/bad_transfer.py) violating SRP, OCP, and DIP, and perform a quantitative maintainability comparison against the refactored six-pattern architecture.",
+        'Compare the procedural example in legacy/bad_transfer.py with the transfer facade and identify which responsibilities moved to collaborators.',
     )
     add_bullet(
         doc,
         "Objective 5 — Interactive Live Demo UI & Automated Verification: ",
-        "Deliver a clean single-page banking dashboard (static/index.html) for live 7–10 minute demonstrations and an automated pytest suite covering all six patterns, edge cases, and FastAPI endpoints at a 100% pass rate.",
+        'Demonstrate the client and staff interfaces in static/ui and verify their underlying business rules with pytest.',
     )
     add_bullet(
         doc,
@@ -424,7 +425,7 @@ def build_report() -> None:
     # =========================================================================
     # 3. THEORETICAL BASIS
     # =========================================================================
-    add_section_heading(doc, "2. Theoretical Basis", page_break_before=True)
+    add_section_heading(doc, "2. Theoretical Basis", page_break_before=False)
 
     add_subsection_heading(doc, "2.1 Four Pillars of Object-Oriented Programming in Banking Systems")
     add_body_paragraph(
@@ -517,52 +518,52 @@ def build_report() -> None:
     )
     add_body_paragraph(
         doc,
-        "Crucially, every one of the six patterns selected for this project solves an authentic architectural pain point observed in real-world payment gateways. None are included artificially: removing any single pattern immediately reintroduces one of the structural defects demonstrated in our legacy monolithic showcase (legacy/bad_transfer.py).",
+        'The account and transfer core demonstrates six patterns. Four additional patterns handle rewards, card states, staff actions and second-factor verification.',
     )
 
     # =========================================================================
     # 4. SYSTEM ARCHITECTURE & UML DESIGN
     # =========================================================================
-    add_section_heading(doc, "3. System Architecture and UML Design", page_break_before=True)
+    add_section_heading(doc, "3. System Architecture and UML Design", page_break_before=False)
 
     add_subsection_heading(doc, "3.1 Layered Architecture and Technology Stack")
     add_body_paragraph(
         doc,
-        "The Online Banking and Fraud Detection System follows a clean, layered architecture implemented in Python 3.11+. The presentation and transport layer consists of a FastAPI web application (app/main.py) using Pydantic v2 schemas (app/schemas.py) for strict HTTP payload validation, serving a self-contained single-page web dashboard (static/index.html) styled with Tailwind CSS and powered by vanilla JavaScript fetch() calls. Avoiding heavyweight frontend bundlers (such as Webpack, React, or Vite) and external database servers ensures zero-friction reproducibility on any machine during live academic defense.",
+        'Yulduz Bank uses Python, FastAPI and SQLite. The web interface uses HTML, CSS and JavaScript. The client dashboard and staff console share an API, with separate permissions for each role.',
     )
     add_body_paragraph(
         doc,
-        "Beneath the thin HTTP transport layer lies the application orchestration layer (BankingFacade), which coordinates three domain-focused modules: Module 1 (Creational domain models and builders), Module 2 (Structural security proxies, facade, and in-memory repositories), and Module 3 (Behavioral fraud detection chain and real-time notification observers). State persistence is isolated behind AccountRepository and TransactionRepository, making future migration to PostgreSQL or distributed SQL straightforward without touching any domain or pattern classes.",
+        'The HTTP layer in app/main.py delegates cross-profile operations to app/workflows.py. The adapter in app/bank.py reconstructs domain objects for a transfer. In-memory repositories support this calculation while SQLite stores the profile data and operation history between requests.',
     )
 
-    add_subsection_heading(doc, "3.2 Equal Three-Member Team Modularization")
+    add_subsection_heading(doc, '3.2 Pattern families and implementation modules')
     add_body_paragraph(
         doc,
-        "To guarantee fair, transparent, and parallel engineering collaboration across our three-student team, the codebase, unit test suites, report sections, and defense presentation slides are partitioned into three strictly balanced vertical modules—one GoF pattern category (two design patterns) per team member. Table 2 details this modular ownership matrix.",
+        'Table 2 maps each pattern family to its implementation. A single workflow may use classes from multiple modules.',
     )
 
     add_styled_table(
         doc,
-        "Table 2 — Equal Modular Division of Responsibilities Across the 3-Student Team",
-        ["Module & Owner", "GoF Category", "Design Patterns", "Primary Source Files & Classes"],
+        'Table 2 — Pattern families and source locations',
+        ["Module", "GoF Category", "Design Patterns", "Primary Source Files & Classes"],
         [
             [
-                "Module 1 (Member 1)",
+                "Module 1",
                 "Creational",
                 "Factory Method, Builder",
-                "app/module1_creational/accounts.py, account_factory.py, transaction_builder.py (AccountInterface, Account, Debit/Credit/MultiCurrency, AccountFactory, TransactionBuilder)",
+                'app/module1_creational — AccountFactory and TransactionBuilder',
             ],
             [
-                "Module 2 (Member 2)",
+                "Module 2",
                 "Structural",
-                "Facade, Protection Proxy",
-                "app/module2_structural/account_proxy.py, banking_facade.py, repository.py, legacy/bad_transfer.py (AccountAccessProxy, AuditLogger, BankingFacade, TransferOutcome)",
+                'Facade, Proxy, Decorator',
+                'app/module2_structural — BankingFacade and AccountAccessProxy. app/bank.py — Cashback.',
             ],
             [
-                "Module 3 (Member 3)",
+                "Module 3",
                 "Behavioral",
-                "Chain of Responsibility, Observer",
-                "app/module3_behavioral/fraud_chain.py, notifications.py (FraudHandler + 4 Concrete Handlers, TransactionEventManager, SMS/Email/SecurityTeam Observers)",
+                'Chain of Responsibility, Observer, Strategy, State, Command',
+                'app/module3_behavioral — checks and events. app/main.py — factors. app/bank.py — card states. app/operations.py — commands.',
             ],
         ],
     )
@@ -570,39 +571,39 @@ def build_report() -> None:
     add_subsection_heading(doc, "3.3 Static Architecture: UML Class Diagram")
     add_body_paragraph(
         doc,
-        "Figure 1 presents the complete UML Class Diagram of the system, rendered directly from our version-controlled Mermaid architecture specification (diagrams/class_diagram.mmd). The diagram captures all six design patterns, their inheritance hierarchies, interface realizations, compositions, and cross-module dependencies.",
+        'Figure 1 summarizes the main classes. The corresponding Mermaid source in diagrams/class_diagram.mmd gives the relationships between concrete classes and their interfaces.',
     )
 
     if CLASS_DIAGRAM_PATH.exists():
         add_figure(
             doc,
             CLASS_DIAGRAM_PATH,
-            "Figure 1 — Complete UML Class Diagram Showing All Six GoF Design Patterns Across Modules 1, 2, and 3",
-            width_inches=6.3,
+            'Figure 1 — Yulduz Bank classes and pattern roles',
+            width_inches=5.8,
         )
 
     add_body_paragraph(
         doc,
-        "Inspecting the dependency graph in Figure 1 reveals an acyclic, cleanly stratified architecture. Module 1 (left) defines pure domain abstractions (AccountInterface, Account, Transaction) and creation mechanisms (AccountFactory, TransactionBuilder) with zero outward dependencies on Modules 2 or 3. Module 3 (right) depends exclusively on Module 1's abstract AccountInterface and Transaction dataclass, allowing the entire fraud pipeline and notification engine to be tested and reused independently of web frameworks or storage repositories. Module 2 (center) binds the architecture together: AccountAccessProxy wraps Account behind AccountInterface and logs to AuditLogger, while BankingFacade orchestrates all five collaborators through injected abstractions.",
+        'The domain core can run without a browser. For example, a test can create an account using a concrete factory and pass it through the proxy. A separate workflow test checks whether the resulting state survives a database transaction.',
     )
 
     add_subsection_heading(doc, "3.4 Dynamic Runtime Flow: UML Sequence Diagram")
     add_body_paragraph(
         doc,
-        "In financial cybersecurity, static class modularity must be matched by strict runtime ordering: a balance must never be debited prior to access validation or fraud clearance, and every blocked attempt must trigger both compliance auditing and security alerting. Figure 2 illustrates the step-by-step execution sequence of BankingFacade.execute_transfer() across all participating objects.",
+        'Figure 2 follows a USD transfer between two customer profiles. If the recipient routing number changes before confirmation, the API returns a conflict and rolls back. A valid recipient allows the transfer to reach the facade.',
     )
 
     if SEQUENCE_DIAGRAM_PATH.exists():
         add_figure(
             doc,
             SEQUENCE_DIAGRAM_PATH,
-            "Figure 2 — UML Sequence Diagram of execute_transfer() Through Facade, Proxy, Builder, Fraud Chain, and Observers",
-            width_inches=6.3,
+            'Figure 2 — Peer transfer, settlement and browser refresh',
+            width_inches=5.8,
         )
 
     add_body_paragraph(
         doc,
-        "As depicted in Figure 2, every transfer request traverses a deterministic four-phase pipeline:",
+        'Within the confirmed branch of Figure 2, the facade coordinates four phases.',
     )
     add_bullet(
         doc,
@@ -628,9 +629,9 @@ def build_report() -> None:
     # =========================================================================
     # 5. PRACTICAL IMPLEMENTATION
     # =========================================================================
-    add_section_heading(doc, "4. Practical Implementation", page_break_before=True)
+    add_section_heading(doc, "4. Practical Implementation", page_break_before=False)
 
-    add_subsection_heading(doc, "4.1 Module 1: Account and Transaction Creation (Member 1 — Creational Patterns)")
+    add_subsection_heading(doc, "4.1 Module 1: Account and Transaction Creation (Creational Patterns)")
     add_body_paragraph(
         doc,
         "Module 1 (app/module1_creational/) encapsulates domain object creation and core account business rules. In accounts.py, we first define AccountInterface(ABC) as the minimal shared contract for both real accounts and protection proxies, followed by the abstract Account base class which centralizes identifier validation, currency normalization, balance rounding to two decimal places, freeze-state toggling, and safe deposit/withdrawal execution.",
@@ -659,58 +660,18 @@ def build_report() -> None:
         "To eliminate hardcoded constructor branching in client code, account_factory.py implements the canonical GoF Factory Method pattern (Listing 1). The abstract AccountFactory defines the factory method create_account() and a template method open_account() that automatically generates product-specific account IDs (DEB-, CRD-, MCY-). Concrete creators—DebitAccountFactory, CreditAccountFactory, and MultiCurrencyAccountFactory—are stored in an extensible registry accessed via get_account_factory() and register_account_factory(), enabling new banking products (such as SavingsAccount or BusinessEscrowAccount) to be plugged in at runtime in full compliance with the Open/Closed Principle.",
     )
 
-    add_code_block(
-        doc,
-        "Listing 1 — Factory Method & Registry in app/module1_creational/account_factory.py",
-        """class AccountFactory(ABC):
-    @abstractmethod
-    def create_account(
-        self, account_id: str, owner_name: str,
-        initial_balance: float = 0.0, currency: str = "USD", **kwargs: Any
-    ) -> Account: ...
-
-    def open_account(
-        self, owner_name: str, initial_balance: float = 0.0,
-        currency: str = "USD", account_id: str | None = None, **kwargs: Any
-    ) -> Account:
-        generated_id = account_id or f"{self._id_prefix()}-{uuid.uuid4().hex[:6].upper()}"
-        return self.create_account(
-            account_id=generated_id, owner_name=owner_name,
-            initial_balance=initial_balance, currency=currency, **kwargs
-        )
-
-class CreditAccountFactory(AccountFactory):
-    def _id_prefix(self) -> str:
-        return "CRD"
-
-    def create_account(self, account_id, owner_name, initial_balance=0.0, currency="USD", **kwargs):
-        return CreditAccount(
-            account_id=account_id, owner_name=owner_name, balance=initial_balance,
-            currency=currency, overdraft_limit=float(kwargs.get("overdraft_limit", 5000.0))
-        )""",
-    )
+    add_code_block(doc, "Listing 1 — DebitAccountFactory.create_account (account_factory.py)",
+                   source_excerpt('app/module1_creational/account_factory.py', '        return DebitAccount(', 'class CreditAccountFactory'))
 
     add_body_paragraph(
         doc,
         "For complex transfer payloads, transaction_builder.py implements the fluent Builder pattern (Listing 2). Because fraud-aware banking transactions combine financial fields (sender, receiver, amount, currency, fee) with cybersecurity telemetry (timestamp, IP address, geolocation, device fingerprint, unrecognized-device flag, night-time indicator), directly calling a 14-parameter constructor would be brittle and unreadable. TransactionBuilder separates construction into semantically grouped fluent methods—with_accounts(), with_amount(), with_fee(), with_network_context(), with_device_context(), and with_description()—and automatically derives a realistic device fingerprint (DEV-TRUSTED-001 vs. DEV-UNRECOGNIZED-XXXX). Inside build(), the builder enforces all cross-field invariants (distinct non-empty sender/receiver IDs, strictly positive amount, non-negative fee) and assigns a unique TXN-XXXXXXXX identifier before returning a validated Transaction dataclass.",
     )
 
-    add_code_block(
-        doc,
-        "Listing 2 — Fluent TransactionBuilder in app/module1_creational/transaction_builder.py",
-        """transaction = (
-    TransactionBuilder()
-    .with_accounts(sender_id=sender_real.account_id, receiver_id=receiver_real.account_id)
-    .with_amount(amount=amount, currency=currency)
-    .with_fee(fee)
-    .with_network_context(ip_address=ip_address, geolocation=geolocation)
-    .with_device_context(is_new_device=is_new_device, is_night_time=is_night_time)
-    .with_description(description)
-    .build()
-)""",
-    )
+    add_code_block(doc, "Listing 2 — TransactionBuilder in the facade (banking_facade.py)",
+                   source_excerpt('app/module2_structural/banking_facade.py', '        transaction = (', '        # Step 1'))
 
-    add_subsection_heading(doc, "4.2 Module 2: Core Banking and Access Control (Member 2 — Structural Patterns)")
+    add_subsection_heading(doc, "4.2 Module 2: Core Banking and Access Control (Structural Patterns)")
     add_body_paragraph(
         doc,
         "Module 2 (app/module2_structural/) delivers structural security and workflow simplification through the Protection Proxy and Facade patterns. In account_proxy.py, AccountAccessProxy implements AccountInterface and wraps a concrete Account alongside an actor_role and an injected AuditLogger. Two security policies are enforced prior to every balance-mutating operation (withdraw, deposit, and validate_transfer_access):",
@@ -730,39 +691,15 @@ class CreditAccountFactory(AccountFactory):
         "Every access attempt—whether allowed or denied—produces an immutable AuditLogEntry containing the UTC timestamp, account ID, actor role, operation name, boolean decision, monetary amount, and detailed reason. This cleanly satisfies PCI DSS Requirement 10 (logging and monitoring all access to financial resources) while keeping Account classes 100% free of logging boilerplate. Listing 3 highlights the Protection Proxy implementation.",
     )
 
-    add_code_block(
-        doc,
-        "Listing 3 — Protection Proxy Enforcement in app/module2_structural/account_proxy.py",
-        """class AccountAccessProxy(AccountInterface):
-    WRITE_ROLES: frozenset[str] = frozenset({"CUSTOMER", "ADMIN", "SYSTEM"})
-
-    def _check_write_access(self, operation: str, amount: float) -> None:
-        if self._actor_role not in self.WRITE_ROLES:
-            reason = f"Access denied: role '{self._actor_role}' lacks permission for {operation}."
-            self._audit_logger.record(self._real_account.account_id, self._actor_role,
-                                      operation, False, reason, amount)
-            raise AccountAccessDeniedError(reason)
-
-        if self._real_account.is_frozen:
-            reason = f"Access denied: account {self._real_account.account_id} is FROZEN."
-            self._audit_logger.record(self._real_account.account_id, self._actor_role,
-                                      operation, False, reason, amount)
-            raise AccountAccessDeniedError(reason)
-
-    def withdraw(self, amount: float, target_currency: str | None = None) -> float:
-        self._check_write_access("WITHDRAW", amount)
-        total_deducted = self._real_account.withdraw(amount, target_currency)
-        self._audit_logger.record(self._real_account.account_id, self._actor_role,
-                                  "WITHDRAW", True, f"Withdrew ${total_deducted:,.2f}", total_deducted)
-        return total_deducted""",
-    )
+    add_code_block(doc, "Listing 3 — AccountAccessProxy (account_proxy.py)",
+                   source_excerpt('app/module2_structural/account_proxy.py', '    def validate_transfer_access', '    def can_withdraw'))
 
     add_body_paragraph(
         doc,
-        "Coordinating account repositories, factories, proxies, transaction builders, fraud handlers, and notification subscribers directly from FastAPI routes would tightly couple the web transport layer to five internal subsystems. To prevent this, banking_facade.py implements BankingFacade as a clean, cohesive Facade exposing high-level domain use cases: create_account(), set_account_frozen(), execute_transfer(), list_accounts(), list_transactions(), list_notifications(), and list_audit_logs(). Constructor dependency injection allows unit tests to supply custom repositories, custom fraud pipelines, or mock observers effortlessly. On startup with seed_demo_data=True, the facade pre-populates four realistic accounts (DEB-1001 Debit, CRD-2001 Credit with $5,000 overdraft, MCY-3001 MultiCurrency in EUR, and DEB-9999 Frozen Vault) so all six patterns can be demonstrated immediately.",
+        'The facade exposes execute_transfer and coordinates the repositories, builder, access proxies, handlers and event manager. The workflow layer remains responsible for routing between profiles and persistence. This distinction matters when testing a rollback: a successful domain result alone does not show that both profiles were saved.',
     )
 
-    add_subsection_heading(doc, "4.3 Module 3: Fraud Detection and Alerting (Member 3 — Behavioral Patterns)")
+    add_subsection_heading(doc, "4.3 Module 3: Fraud Detection and Alerting (Behavioral Patterns)")
     add_body_paragraph(
         doc,
         "Module 3 (app/module3_behavioral/) implements real-time fraud screening and multi-channel alerting using Chain of Responsibility and Observer. In fraud_chain.py, the abstract FraudHandler base class implements the linked-list traversal and cumulative risk-scoring engine (Listing 4). Each concrete handler overrides only _evaluate(context: FraudContext) -> HandlerStepResult, returning a structured verdict containing handler_name, status ('PASS' or 'BLOCKED'), human-readable reason, and integer risk_score.",
@@ -792,29 +729,8 @@ class CreditAccountFactory(AccountFactory):
         "Correlates behavioral context signals: if a transfer of $500.00 or more is initiated at night (02:00 AM) from an unrecognized device fingerprint, the handler blocks the transfer with risk_score=90. Sub-threshold night/new-device transfers or single-signal anomalies (new device during daytime, or trusted device at night) pass with transparent risk increments (+10 to +35) visible in the execution trace.",
     )
 
-    add_code_block(
-        doc,
-        "Listing 4 — Chain of Responsibility Base Engine in app/module3_behavioral/fraud_chain.py",
-        """class FraudHandler(ABC):
-    def set_next(self, handler: FraudHandler) -> FraudHandler:
-        self._next_handler = handler
-        return handler
-
-    def handle(self, context: FraudContext, trace: list[HandlerStepResult] | None = None) -> FraudPipelineResult:
-        steps = trace if trace is not None else []
-        step_result = self._evaluate(context)
-        steps.append(step_result)
-        total_risk = sum(s.risk_score for s in steps)
-
-        if step_result.status == "BLOCKED":
-            return FraudPipelineResult(
-                approved=False, blocked_by=step_result.handler_name,
-                block_reason=step_result.reason, total_risk_score=total_risk, steps=steps
-            )
-        if self._next_handler is not None:
-            return self._next_handler.handle(context, steps)
-        return FraudPipelineResult(approved=True, total_risk_score=total_risk, steps=steps)""",
-    )
+    add_code_block(doc, "Listing 4 — FraudHandler delegation (fraud_chain.py)",
+                   source_excerpt('app/module3_behavioral/fraud_chain.py', '        steps = trace', '\n        return FraudPipelineResult(\n            approved=True'))
 
     add_body_paragraph(
         doc,
@@ -836,28 +752,23 @@ class CreditAccountFactory(AccountFactory):
         "Ignores normal approved transfers (returning None to prevent alert fatigue) and responds exclusively to TRANSACTION_BLOCKED events by creating a CRITICAL priority SOC fraud ticket (SOC-XXXXXX) containing the transaction ID, account holder, risk score, IP address, and blocking handler.",
     )
 
-    add_subsection_heading(doc, "4.4 FastAPI REST Layer, Interactive Dashboard, and Pytest Verification")
-    add_body_paragraph(
-        doc,
-        "The FastAPI service in app/main.py uses an application factory create_app(facade) that exposes seven REST endpoints (/api/health, GET/POST /api/accounts, PATCH /api/accounts/{id}/freeze, POST /api/transfers, GET /api/transactions, GET /api/notifications, and GET /api/audit-logs) and serves static/index.html at the root path. Pydantic schemas in app/schemas.py enforce strict input constraints (supported account types, ISO currency codes, strictly positive transfer amounts) before requests even reach BankingFacade.",
-    )
-    add_body_paragraph(
-        doc,
-        "The single-page web dashboard (static/index.html) is specifically engineered for live 7–10 minute defense demonstrations. It features: (1) an Accounts Panel showing active/frozen badges, product rules, balances, a one-click Freeze/Unfreeze toggle (Proxy), and an Open New Account form (Factory Method); (2) a Transfer & Fraud Simulator with interactive checkboxes for New Unrecognized Device, Night Time (02:00 AM), and Foreign / High-Risk IP, an Actor Role selector (CUSTOMER / ADMIN / AUDITOR), and five one-click demo scenario presets; (3) a Live Fraud Pipeline Trace panel rendering green PASS and red BLOCKED badges with cumulative risk scores; and (4) a tabbed Real-Time Event Feed displaying Observer notification cards alongside the complete Proxy Audit Log table.",
-    )
-    add_body_paragraph(
-        doc,
-        "To verify correctness across every pattern and edge case, we implemented 17 automated unit and integration tests in tests/ (test_module1_creational.py, test_module2_structural.py, test_module3_behavioral.py, and test_api_integration.py). Running pytest validates all three account factories, overdraft and FX fee arithmetic, builder invariant rejections, proxy frozen-account and RBAC denials, all four fraud handlers individually and in sequence, observer subscribe/unsubscribe behavior, FastAPI HTTP endpoints via TestClient, and legacy function parity—achieving a 100% pass rate (17/17 passed in 0.14 seconds).",
-    )
+    add_subsection_heading(doc, '4.4 Application patterns and workflow verification')
+    add_body_paragraph(doc, 'Decorator. Cashback wraps Transfer.execute for eligible credit card payments to simulated contacts. It delegates first. On approval it credits one percent of the amount, capped at USD 20. A declined payment earns zero. The account access proxy has a separate purpose: it checks permissions before a protected operation.')
+    add_body_paragraph(doc, 'Strategy. Authenticator and Backup implement alternative second-factor checks. The login flow selects the verifier for the submitted code. A backup code is consumed after successful use. Both verifiers serve the same login step.')
+    add_body_paragraph(doc, 'State. Active, Frozen and Closed define which card actions are legal. A frozen card can return to active status. A closed card cannot be reopened through the same transition. The current state determines the result of an action.')
+    add_body_paragraph(doc, 'Command. CardCommand and ReviewCommand package staff actions. Figure 3 contrasts a funding decision with an investigation. A pending request can be credited once. Repeating the decision produces a conflict. A review carries a version so an outdated form cannot overwrite a later decision.')
+    add_figure(doc, ROOT / "diagrams" / "review.png", "Figure 3 — Funding decisions and investigation lifecycle", width_inches=5.4)
+    add_body_paragraph(doc, 'The client starts with two cards. For a peer transfer the workflow creates a temporary destination alias. Approval records the recipient credit and a matching receipt in the same database transaction. The browser receives a change signal from WebSocketObserver and requests updated data for its role. This mechanism is separate from transaction notifications inside the facade.')
+    add_body_paragraph(doc, 'The complete pytest suite contains 42 tests. The demonstration selects 15 of them to illustrate the ten patterns. Running the subset helps explain individual decisions. The full suite also checks interactions between components. Neither run measures detection accuracy on real transactions.')
 
     # =========================================================================
     # 6. COMPARATIVE ANALYSIS & JUSTIFICATION
     # =========================================================================
-    add_section_heading(doc, "5. Comparative Analysis and Architectural Justification", page_break_before=True)
+    add_section_heading(doc, "5. Comparative Analysis and Architectural Justification", page_break_before=False)
 
     add_body_paragraph(
         doc,
-        "Mature software engineering requires evaluating design patterns critically against simpler or competing alternatives rather than adopting patterns blindly. Every abstraction carries a cognitive and structural cost—additional classes, interfaces, and indirection—that must be outweighed by concrete maintainability, testability, or security benefits in the target domain. Table 3 synthesizes our comparative evaluation of all six chosen patterns against their primary architectural alternatives.",
+        'Table 3 compares six core patterns with alternatives. The four application-level patterns add their own trade-offs, discussed below.',
     )
 
     add_styled_table(
@@ -927,16 +838,16 @@ class CreditAccountFactory(AccountFactory):
         doc,
         "Fourth, consider in-memory Observer dispatch versus a distributed message broker. Executing TransactionEventManager.notify() synchronously in memory provides deterministic execution order, zero external infrastructure overhead, and instant dashboard updates. Its primary trade-off is that slow external HTTP calls (e.g., an unresponsive SMS gateway) inside an observer would delay the API response. Because all observers depend strictly on the immutable TransactionEvent payload, transitioning to asynchronous event streaming (Kafka or RabbitMQ) in production requires replacing only the internal dispatch mechanism inside TransactionEventManager while keeping BankingFacade and every observer's domain logic completely unchanged.",
     )
-
+    add_body_paragraph(doc, 'A decorator keeps optional rewards outside the settlement code but places importance on wrapper order. A strategy isolates each verifier but still needs a selection rule. A state object localizes legal transitions at the cost of more classes. A command makes an action explicit but does not by itself prevent duplicate execution. The workflow must still check the stored status or version.')
     # =========================================================================
     # 7. CODE REFACTORING CASE STUDY ("BEFORE" VS. "AFTER")
     # =========================================================================
-    add_section_heading(doc, "6. Code Refactoring Case Study: Before vs. After", page_break_before=True)
+    add_section_heading(doc, "6. Code Refactoring Case Study: Before vs. After", page_break_before=False)
 
     add_subsection_heading(doc, "6.1 Architectural Diagnosis of the Legacy Monolith ('Before')")
     add_body_paragraph(
         doc,
-        "To provide concrete empirical evidence of how design patterns improve real-world maintainability, we implemented a realistic legacy 'Before' module in legacy/bad_transfer.py. Its centerpiece is a monolithic 125-line function, process_transfer(), written in the procedural style commonly encountered in rapidly built prototypes or aging financial scripts that accumulated business rules over several years without refactoring.",
+        'The procedural example in legacy/bad_transfer.py provides a baseline for comparison. Its process_transfer function handles account rules, fraud decisions and notifications together.',
     )
     add_body_paragraph(
         doc,
@@ -968,34 +879,13 @@ class CreditAccountFactory(AccountFactory):
         "It is impossible to unit-test the geolocation rule or credit overdraft math in isolation without constructing a complete accounts_db dictionary and exercising all upstream RBAC and balance checks.",
     )
 
-    add_code_block(
-        doc,
-        "Listing 5 — Excerpt of Legacy Monolithic Code ('Before') in legacy/bad_transfer.py",
-        """# Violates SRP, OCP, DIP: nested account branching + fraud checks + duplicated alerts
-if acc_type == "debit":
-    if sender["balance"] < amount:
-        notifications_log.append(f"[SMS] Insufficient funds on {sender_id}")
-        notifications_log.append(f"[EMAIL] Transfer failed: insufficient funds")
-        notifications_log.append(f"[SOC] Insufficient funds block on {sender_id}")
-        return {"status": "BLOCKED", "reason": "Insufficient funds"}
-elif acc_type == "credit":
-    ...
-if amount > 10000.0:
-    notifications_log.append(f"[SMS] Blocked: exceeds $10,000 limit")
-    ...
-    return {"status": "BLOCKED", "reason": "Amount exceeds $10,000 limit"}
-else:
-    if "high-risk" in geo_lower or ip_address.startswith("185.220."):
-        ...
-    else:
-        if is_new_device and is_night_time and amount >= 500.0:
-            ...""",
-    )
+    add_code_block(doc, "Listing 5 — Before refactoring (bad_transfer.py)",
+                   source_excerpt('legacy/bad_transfer.py', '    acc_type = sender', '    elif acc_type'))
 
     add_subsection_heading(doc, "6.2 Step-by-Step Refactoring Transformation ('After')")
     add_body_paragraph(
         doc,
-        "Following Martin Fowler's disciplined refactoring methodology (Fowler, 2018), we decomposed process_transfer() into our six-pattern architecture through four incremental structural transformations while preserving 100% functional parity (verified by automated tests against both legacy/bad_transfer.py and app/):",
+        'The following four changes illustrate the refactoring approach described by Fowler (2018). The comparison concerns responsibility boundaries. Full equivalence with the legacy function has not been established.',
     )
     add_bullet(
         doc,
@@ -1015,83 +905,33 @@ else:
     add_bullet(
         doc,
         "Transformation 4 — Decompose Fraud Pyramid & Alerts via Chain of Responsibility and Observer: ",
-        "The five-level nested fraud checks became four standalone FraudHandler classes, and the 15+ duplicated notification strings were replaced by a single event_manager.notify() call backed by SMS, Email, and SecurityTeam observers.",
+        'FraudHandler subclasses separate the checks. The event manager distributes the result to registered observers, so adding a delivery channel does not require edits to each failure branch.',
     )
 
-    add_subsection_heading(doc, "6.3 Quantitative Maintainability Metrics Comparison")
-    add_body_paragraph(
-        doc,
-        "Table 4 summarizes the measurable engineering improvements achieved by refactoring legacy/bad_transfer.py into the modular six-pattern architecture in app/.",
-    )
-
-    add_styled_table(
-        doc,
-        "Table 4 — Quantitative Maintainability Comparison: Legacy Monolith vs. Refactored 6-Pattern Architecture",
-        ["Software Quality Metric", "Before (legacy/bad_transfer.py)", "After (Refactored app/)", "Measurable Engineering Impact"],
-        [
-            [
-                "Peak Cyclomatic Complexity",
-                "22 (single process_transfer)",
-                "3–5 per handler / method",
-                "~78% reduction in branching complexity; drastically reduces regression defects.",
-            ],
-            [
-                "Maximum Nesting Depth",
-                "5 nested if/elif/else levels",
-                "1–2 levels (guard clauses)",
-                "Dramatically improves readability and code review speed.",
-            ],
-            [
-                "Lines of Code per Core Unit",
-                "125 lines in 1 function",
-                "15–35 lines per method",
-                "Every class is cohesive and fits cleanly on a single screen.",
-            ],
-            [
-                "Effort to Add a New Fraud Rule",
-                "Modify core transfer monolith (OCP violation)",
-                "Add 1 FraudHandler subclass + 1 set_next() link",
-                "Zero risk of breaking balance, AML, or geo logic.",
-            ],
-            [
-                "Effort to Add a New Account Type",
-                "Edit core if/elif fee & balance logic",
-                "Add 1 Account + 1 Factory + register()",
-                "Polymorphism eliminates conditional type switching completely.",
-            ],
-            [
-                "Unit Test Isolation",
-                "Cannot test 1 rule without full DB & alerts",
-                "17 isolated unit & API tests (100% pass)",
-                "Fast, deterministic regression verification for every component.",
-            ],
-            [
-                "Alert & Audit Code Duplication",
-                "15+ duplicated notification lines",
-                "0 duplicates (centralized Proxy & Observer)",
-                "Guarantees uniform SOC ticketing and PCI-DSS audit logging.",
-            ],
-        ],
-    )
-
-    add_body_paragraph(
-        doc,
-        "Beyond raw metrics, the most valuable outcome shown in Table 4 is blast-radius containment. In the legacy monolith, a minor typo while updating the night-time fraud threshold could silently break debit withdrawals or skip audit logging. In the refactored design, each security rule, account type, and notification channel resides in an isolated, independently tested class—allowing three developers (or three enterprise squads) to work in parallel without merge conflicts or cross-module regressions.",
-    )
-
+    add_body_paragraph(doc, 'Listing 5 repeats delivery logic when the debit balance is insufficient. Listing 6 shows where the facade now delegates the decision and saves the reason for a refusal.')
+    add_code_block(doc, "Listing 6 — After refactoring (banking_facade.py)",
+                   source_excerpt('app/module2_structural/banking_facade.py', '        context = FraudContext(', '\n            notifications ='))
+    add_subsection_heading(doc, '6.3 Comparing responsibilities')
+    add_body_paragraph(doc, 'Table 4 compares the source structure. No complexity benchmark was performed.')
+    add_styled_table(doc, "Table 4 — Transfer responsibilities before and after refactoring",
+        ["Concern", "process_transfer", "Current implementation"], [
+        ["Account rules", "Branches on type", "Concrete account methods"],
+        ["Access", "Inline conditions", "AccountAccessProxy"],
+        ["Risk", "Nested checks", "Ordered FraudHandler objects"],
+        ["Delivery", "Repeated log entries", "Registered observers"]])
     # =========================================================================
     # 8. CONCLUSION & RECOMMENDATIONS
     # =========================================================================
-    add_section_heading(doc, "7. Conclusion and Recommendations", page_break_before=True)
+    add_section_heading(doc, "7. Conclusion and Recommendations", page_break_before=False)
 
     add_subsection_heading(doc, "7.1 Summary of Engineering Results")
     add_body_paragraph(
         doc,
-        "This final course project successfully designed, implemented, tested, and evaluated a complete Online Banking and Fraud Detection System (Topic #23) in Python 3.11+ and FastAPI. The architecture systematically integrates all four OOP pillars, all five SOLID principles, and six Gang of Four design patterns spanning every category: Factory Method and Builder (Module 1 — Creational), Facade and Protection Proxy (Module 2 — Structural), and Chain of Responsibility and Observer (Module 3 — Behavioral). All source code, automated tests, UML diagrams, report sections, and presentation materials are strictly and evenly divided across the three-member team.",
+        'The ten patterns connect three tasks in the training bank. Factories and a builder create domain objects. Structural patterns control access and coordinate transfers. Behavioral patterns organize decisions, actions and notifications.',
     )
     add_body_paragraph(
         doc,
-        "Functional and architectural quality were verified through two complementary mechanisms: (1) an automated pytest suite of 17 unit and API integration tests achieving a 100% pass rate across all account types, proxy security denials, four-stage fraud blocks, and multi-channel observer alerts; and (2) an interactive single-page web dashboard enabling live, real-time visualization of account creation, account freezing, fraud pipeline PASS/BLOCKED traces, Observer notification cards, and Proxy audit logs. Furthermore, our Before-vs.-After refactoring case study proved a ~78% reduction in peak cyclomatic complexity (from 22 to 3–5), complete elimination of five-level conditional nesting, and zero duplicated alerting logic.",
+        'The tests exercise selected outcomes and state changes. A declined payment and a confirmed fraud finding are separate facts. The monitoring view reports both, and a staff review can change the classification without repeating the payment.',
     )
 
     add_subsection_heading(doc, "7.2 Recommendations for Production Scalability and Security")
@@ -1102,7 +942,7 @@ else:
     add_bullet(
         doc,
         "1. ACID Relational Persistence with Optimistic Concurrency Control: ",
-        "Swap the in-memory AccountRepository and TransactionRepository for PostgreSQL implementations using serializable isolation or optimistic row-version locking to prevent double-spending race conditions under concurrent API traffic.",
+        'Evaluate a migration from SQLite to PostgreSQL under concurrent writes. Preserve the case version check and test that competing approvals cannot credit one request twice.',
     )
     add_bullet(
         doc,
@@ -1122,7 +962,7 @@ else:
     add_bullet(
         doc,
         "5. Dynamic Risk Policy Configuration: ",
-        "Externalize AML ceilings ($10,000), night-time thresholds ($500), and high-risk IP/geolocation watchlists into a versioned configuration service so risk officers can tune thresholds in real time without code redeployments.",
+        'Extend the existing configurable rules with policy version history so that a reviewer can reconstruct which limits applied when an attempt was made.',
     )
 
     # =========================================================================
@@ -1132,17 +972,17 @@ else:
 
     references = [
         "1. Gamma, E., Helm, R., Johnson, R., & Vlissides, J. (1994). Design Patterns: Elements of Reusable Object-Oriented Software. Addison-Wesley Professional.",
-        "2. Freeman, E., Robson, E., Bates, B., & Sierra, K. (2020). Head First Design Patterns: Building Extensible and Maintainable Object-Oriented Software (2nd ed.). O'Reilly Media.",
+        '2. Freeman, E., & Robson, E. (2020). Head First Design Patterns (2nd ed.). O’Reilly Media.',
         "3. Martin, R. C. (2017). Clean Architecture: A Craftsman's Guide to Software Structure and Design. Prentice Hall.",
         "4. Martin, R. C. (2008). Clean Code: A Handbook of Agile Software Craftsmanship. Prentice Hall.",
         "5. Fowler, M. (2018). Refactoring: Improving the Design of Existing Code (2nd ed.). Addison-Wesley Professional.",
-        "6. Shvets, A. (2024). Dive Into Design Patterns. Refactoring.Guru. Available at: https://refactoring.guru/design-patterns",
+        '6. Object Management Group (2017). Unified Modeling Language, version 2.5.1. https://www.omg.org/spec/UML/2.5.1/',
         "7. OWASP Foundation. (2021). OWASP Application Security Verification Standard (ASVS) 4.0.3. Available at: https://owasp.org/www-project-application-security-verification-standard/",
         "8. PCI Security Standards Council. (2022). Payment Card Industry Data Security Standard (PCI DSS) Requirements and Testing Procedures, Version 4.0.",
         "9. National Institute of Standards and Technology (NIST). (2020). Digital Identity Guidelines (NIST Special Publication 800-63B). U.S. Department of Commerce.",
         "10. Financial Action Task Force (FATF). (2023). International Standards on Combating Money Laundering and the Financing of Terrorism & Proliferation: The FATF Recommendations. Paris: FATF/OECD.",
         "11. Abdallah, A., Maarof, M. A., & Zainal, A. (2016). Fraud detection system: A survey. Journal of Network and Computer Applications, 68, 90–113. https://doi.org/10.1016/j.jnca.2016.04.007",
-        "12. Ramírez, S. (2025). FastAPI Framework Documentation — Modern High-Performance Python Web APIs. Available at: https://fastapi.tiangolo.com/",
+        '12. FastAPI. Tutorial and user guide. https://fastapi.tiangolo.com/tutorial/',
     ]
 
     for ref in references:

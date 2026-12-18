@@ -50,7 +50,7 @@ def test_rules(client, amount, flags, reason):
 
 
 def test_rewards_and_fx():
-    w = workspace("test")
+    w = workspace("test", demo=True)
     assert transfer(w, "CRD-2001", "DA", 100)["cashback"] == 1
     assert w["cards"]["CRD-2001"]["balance"] == 2401
     r = transfer(w, "MCY-3001", "DA", 100, fx="KZT")
@@ -61,7 +61,10 @@ def test_rewards_and_fx():
 
 def test_cards(client):
     client.post("/api/demo", json={})
-    client.post("/api/card", json=dict(kind="debit", amount=0))
+    assert set(client.get("/api/me").json()["cards"]) == {
+        "DEB-1001", "CRD-2001", "MCY-3001", "DEB-9999"
+    }
+    assert client.post("/api/card", json=dict(kind="debit", amount=0)).is_success
     key = list(client.get("/api/me").json()["cards"])[-1]
     for a in ("freeze", "unfreeze", "close"):
         assert client.post("/api/state", json=dict(id=key, action=a)).status_code == 200
@@ -77,6 +80,14 @@ def test_profile(client):
     assert client.post(
         "/api/register", json=dict(**creds, name="Student", surname="A")
     ).is_success
+    initial = client.get("/api/me").json()["cards"]
+    assert set(initial) == {"DEB-1001", "CRD-2001"}
+    assert client.post("/api/card", json={"kind": "multicurrency"}).is_success
+    profile = client.get("/api/me").json()
+    added, = profile["cards"].keys() - initial.keys()
+    assert profile["cards"][added]["account_type"] == "multicurrency"
+    assert profile["cards"][added]["balance"] == 0
+    assert len(profile["numbers"][added]) == 12
     k = client.post("/api/setup", json=creds).json()
     assert k["qr"]
     backup = client.post(
@@ -144,6 +155,7 @@ def setup_staff():
 def test_full_review(client):
     a = setup_staff()
     assert client.post("/api/join", json={"name": "Bob", "surname": "T"}).is_success
+    assert set(client.get("/api/me").json()["cards"]) == {"DEB-1001", "CRD-2001"}
     login = client.get("/api/me").json()["login"]
     transfer_data = dict(src="DEB-1001", dst="DA", amount=12500)
     tx = client.post("/api/transfer", json=transfer_data).json()

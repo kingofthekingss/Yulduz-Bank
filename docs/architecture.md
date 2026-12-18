@@ -49,21 +49,56 @@ classDiagram
     AccountInterface <|-- Account
     AccountInterface <|-- AccountAccessProxy
     AccountAccessProxy --> Account : protects
-    AccountFactory ..> Account : creates
+    Account <|-- DebitAccount
+    Account <|-- CreditAccount
+    Account <|-- MultiCurrencyAccount
     AccountFactory <|-- DebitAccountFactory
     AccountFactory <|-- CreditAccountFactory
     AccountFactory <|-- MultiCurrencyAccountFactory
+    DebitAccountFactory ..> DebitAccount : creates
+    CreditAccountFactory ..> CreditAccount : creates
+    MultiCurrencyAccountFactory ..> MultiCurrencyAccount : creates
     Cashback o-- Transfer : wraps
     Transfer --> BankingFacade : execute_transfer
+    BankingFacade ..> AccountFactory
     BankingFacade ..> AccountAccessProxy
     BankingFacade ..> TransactionBuilder
+    TransactionBuilder ..> Transaction : builds
     BankingFacade --> FraudHandler
-    BankingFacade --> TransactionEventManager
     FraudHandler --> FraudHandler : next
+    FraudHandler <|-- BalanceCheckHandler
+    FraudHandler <|-- AmountLimitHandler
+    FraudHandler <|-- GeoLocationHandler
+    FraudHandler <|-- DeviceAndTimeHandler
+    BankingFacade --> TransactionEventManager
     TransactionEventManager o-- NotificationObserver
     NotificationObserver <|-- SMSNotificationObserver
     NotificationObserver <|-- EmailNotificationObserver
     NotificationObserver <|-- SecurityTeamObserver
+    class Authenticator {
+      +verify(c,u,code)
+    }
+    class Backup {
+      +verify(c,u,code)
+    }
+    class Active {
+      +transition(card,action)
+    }
+    class Frozen {
+      +transition(card,action)
+    }
+    class Closed {
+      +transition(card,action)
+    }
+    class ReviewCommand {
+      +execute(c,req,actor,login,w)
+    }
+    class CardCommand {
+      +execute(c,req,actor,login,w)
+    }
+    class WebSocketObserver {
+      +run()
+    }
 ```
 
 ### Ten GoF patterns
@@ -88,29 +123,38 @@ The notification observers model internal delivery channels. Separately, `WebSoc
 ```mermaid
 sequenceDiagram
     actor Sender
-    participant API as Customer API
-    participant Flow as Profile workflows
-    participant Bank as Banking facade
+    participant API as FastAPI
+    participant Flow as workflows.py
+    participant Bank as bank.transfer
+    participant Core as BankingFacade
     participant DB as SQLite
-    participant Staff as Staff console
-    Sender->>API: Confirm recipient number and USD amount
-    API->>DB: Begin immediate transaction
-    API->>Flow: Resolve recipient again
-    alt Recipient information changed
+    participant WS as WebSocketObserver
+    actor Staff
+    Sender->>API: Confirm USD transfer and routing number
+    API->>DB: BEGIN IMMEDIATE
+    API->>Flow: peer_transfer and resolve
+    alt Routing number changed
         Flow-->>API: Conflict
-        API-->>Sender: Refresh recipient details
+        API->>DB: Roll back
+        API-->>Sender: HTTP 409
     else Recipient confirmed
-        Flow->>Bank: Run transfer through card service
-        Bank-->>Flow: Decision and rule trace
-        alt Approved
-            Flow->>DB: Save recipient balance and incoming receipt
-        else Declined
-            Flow-->>API: No recipient credit
+        Flow->>Bank: Use temporary destination alias
+        Bank->>Core: execute_transfer
+        Core->>Core: Build transaction and check proxy access
+        opt Access granted
+            Core->>Core: Run handlers until first failure or completion
         end
-        API->>DB: Save sender, log and any required case
+        Core-->>Bank: Decision and trace
+        Bank-->>Flow: Transfer result
+        opt Approved
+            Flow->>DB: Save recipient credit and matching receipt
+        end
+        API->>DB: Save sender and log decision
         API->>DB: Commit
         API-->>Sender: Receipt
-        DB-->>Staff: Revision signal via WebSocket observer
+        WS->>DB: Check log revision
+        WS-->>Staff: Signal change
+        Staff->>API: Refresh authorized data
     end
 ```
 
@@ -198,3 +242,42 @@ Compare [the original process_transfer function](../legacy/bad_transfer.py) with
 Each rule has a single responsibility. A new handler extends the chain without editing the others. The proxy must preserve the account contract, including documented access restrictions. Notification observers expose a small update interface. The facade accepts an injected handler, allowing tests to substitute a different pipeline.
 
 **Example to reproduce.** With the default debit balance, send $500 and then try $12,500. The second request reaches the limit check. Try $15,000 instead and the balance check stops it earlier. Compare the traces with [the workflow tests](../tests/test_workflows.py) and [rule tests](../tests/test_yulduz.py).
+
+## 7. Funding and review sequences
+
+A top-up decision affects a balance. An investigation records a classification and a history of staff and customer actions. The two workflows use separate checks for conflicting writes.
+
+```mermaid
+sequenceDiagram
+    actor Customer
+    participant API as FastAPI
+    participant Flow as workflows.py
+    participant DB as SQLite
+    actor Staff
+    Customer->>API: Request top-up
+    API->>Flow: request_topup
+    Flow->>DB: Record pending request
+    Staff->>API: Approve or reject
+    API->>Flow: decide_topup
+    alt Already decided
+        Flow-->>API: HTTP 409
+    else Approved and active
+        Flow->>DB: Record credit once
+    else Rejected
+        Flow->>DB: Record reason without credit
+    end
+    Customer->>API: Report a transfer
+    API->>Flow: report and ensure_case
+    Staff->>API: Assign case and ask question
+    API->>Flow: review with current version
+    Flow->>DB: ReviewCommand and case history
+    Customer->>API: Reply
+    API->>Flow: respond
+    Flow->>DB: Resume investigation
+    Staff->>API: Submit classification and close case
+    API->>Flow: review
+    Flow->>DB: Record final decision
+
+```
+
+[Workflow map](../diagrams/yulduz.mmd) · [Printable sequence](../diagrams/review.png)

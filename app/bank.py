@@ -186,9 +186,9 @@ def workspace(name, demo=False, surname=""):
     )
     open_card(w, "debit", 15000, "DEB-1001")
     open_card(w, "credit", 2500, "CRD-2001")
-    open_card(w, "multicurrency", 3200, "MCY-3001")
-    open_card(w, "debit", 900, "DEB-9999", True)
     if demo:
+        open_card(w, "multicurrency", 3200, "MCY-3001")
+        open_card(w, "debit", 900, "DEB-9999", True)
         for day, inc, spend in [
             (29, 2400, 900),
             (26, 980, 710),

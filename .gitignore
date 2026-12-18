@@ -9,7 +9,8 @@ node_modules/
 
 # OS / Editor
 .DS_Store
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 .idea/
 
 # Local course deliverables (kept locally, not tracked in Git)

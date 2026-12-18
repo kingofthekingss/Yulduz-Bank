@@ -452,7 +452,7 @@ function addCard() {
         (office
           ? input(
               "amount",
-              "Начальный баланс, USD",
+              t("Начальный баланс, USD", "Starting balance, USD"),
               "number",
               "min=0 max=1000000 required step=0.01 value=1000",
             )

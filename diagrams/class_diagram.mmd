@@ -1,92 +1,7 @@
-%%{init: {'layout': 'elk'}}%%
 classDiagram
-    direction TB
-
-    %% ===== MODULE 1: CREATIONAL PATTERNS (Member 1) =====
-    class AccountInterface {
-        <<interface>>
-        +account_id: str
-        +owner_name: str
-        +balance: float
-        +currency: str
-        +is_frozen: bool
-        +can_withdraw(amount, target_currency) bool
-        +calculate_fee(amount, target_currency) float
-        +withdraw(amount, target_currency) float
-        +deposit(amount) float
-    }
-
-    class Account {
-        <<abstract>>
-        #_account_id: str
-        #_owner_name: str
-        #_balance: float
-        #_currency: str
-        #_is_frozen: bool
-        +set_frozen(frozen: bool) void
-        +withdraw(amount, target_currency) float
-        +deposit(amount) float
-    }
-
-    class DebitAccount {
-        +account_type: "debit"
-        +calculate_fee(amount) 0.0
-        +can_withdraw(amount) bool
-    }
-
-    class CreditAccount {
-        +account_type: "credit"
-        -overdraft_limit: float
-        +OVERDRAFT_FEE_RATE: 0.01
-        +calculate_fee(amount) float
-        +can_withdraw(amount) bool
-    }
-
-    class MultiCurrencyAccount {
-        +account_type: "multicurrency"
-        +CONVERSION_FEE_RATE: 0.015
-        -supported_currencies: list~str~
-        +calculate_fee(amount, target_currency) float
-        +can_withdraw(amount, target_currency) bool
-    }
-
-    class AccountFactory {
-        <<abstract>>
-        +create_account(...) Account*
-        +open_account(...) Account
-    }
-    class DebitAccountFactory {
-        +create_account(...) DebitAccount
-    }
-    class CreditAccountFactory {
-        +create_account(...) CreditAccount
-    }
-    class MultiCurrencyAccountFactory {
-        +create_account(...) MultiCurrencyAccount
-    }
-
-    class Transaction {
-        +transaction_id: str
-        +sender_account_id: str
-        +receiver_account_id: str
-        +amount: float
-        +currency: str
-        +ip_address: str
-        +geolocation: str
-        +is_new_device: bool
-        +is_night_time: bool
-        +status: str
-    }
-
-    class TransactionBuilder {
-        +with_accounts(sender, receiver) TransactionBuilder
-        +with_amount(amount, currency) TransactionBuilder
-        +with_network_context(ip, geo) TransactionBuilder
-        +with_device_context(new_dev, night) TransactionBuilder
-        +build() Transaction
-    }
-
-    AccountInterface <|.. Account
+    AccountInterface <|-- Account
+    AccountInterface <|-- AccountAccessProxy
+    AccountAccessProxy --> Account : protects
     Account <|-- DebitAccount
     Account <|-- CreditAccount
     Account <|-- MultiCurrencyAccount
@@ -96,97 +11,44 @@ classDiagram
     DebitAccountFactory ..> DebitAccount : creates
     CreditAccountFactory ..> CreditAccount : creates
     MultiCurrencyAccountFactory ..> MultiCurrencyAccount : creates
+    Cashback o-- Transfer : wraps
+    Transfer --> BankingFacade : execute_transfer
+    BankingFacade ..> AccountFactory
+    BankingFacade ..> AccountAccessProxy
+    BankingFacade ..> TransactionBuilder
     TransactionBuilder ..> Transaction : builds
-
-    %% ===== MODULE 2: STRUCTURAL PATTERNS (Member 2) =====
-    class AccountAccessProxy {
-        -real_account: Account
-        -actor_role: str
-        -audit_logger: AuditLogger
-        +validate_transfer_access(op, amount) void
-        +withdraw(amount, target_currency) float
-        +deposit(amount) float
-    }
-
-    class AuditLogger {
-        -entries: list~AuditLogEntry~
-        +record(account_id, role, op, allowed, reason) AuditLogEntry
-        +list_entries() list~AuditLogEntry~
-    }
-
-    class BankingFacade {
-        -account_repo: AccountRepository
-        -transaction_repo: TransactionRepository
-        -audit_logger: AuditLogger
-        -fraud_pipeline: FraudHandler
-        -event_manager: TransactionEventManager
-        +create_account(...) Account
-        +set_account_frozen(id, frozen, role) Account
-        +execute_transfer(...) TransferOutcome
-    }
-
-    AccountInterface <|.. AccountAccessProxy
-    AccountAccessProxy o--> Account : wraps
-    AccountAccessProxy --> AuditLogger : logs to
-    BankingFacade --> AccountFactory : uses
-    BankingFacade --> AccountAccessProxy : wraps accounts
-    BankingFacade --> TransactionBuilder : uses
-    BankingFacade --> FraudHandler : runs pipeline
-    BankingFacade --> TransactionEventManager : notifies
-
-
-    %% ===== MODULE 3: BEHAVIORAL PATTERNS (Member 3) =====
-    class FraudHandler {
-        <<abstract>>
-        #_next_handler: FraudHandler
-        +set_next(handler: FraudHandler) FraudHandler
-        +handle(context: FraudContext) FraudPipelineResult
-        #_evaluate(context: FraudContext) HandlerStepResult*
-    }
-    class BalanceCheckHandler {
-        #_evaluate(context) HandlerStepResult
-    }
-    class AmountLimitHandler {
-        -max_single_transfer: float
-        #_evaluate(context) HandlerStepResult
-    }
-    class GeoLocationHandler {
-        -HIGH_RISK_LOCATIONS: set~str~
-        #_evaluate(context) HandlerStepResult
-    }
-    class DeviceAndTimeHandler {
-        -threshold: float
-        #_evaluate(context) HandlerStepResult
-    }
-
-    class TransactionEventManager {
-        -observers: list~NotificationObserver~
-        -history: list~Notification~
-        +subscribe(observer) void
-        +unsubscribe(observer) void
-        +notify(event) list~Notification~
-    }
-
-    class NotificationObserver {
-        <<interface>>
-        +update(event: TransactionEvent) Notification
-    }
-    class SMSNotificationObserver {
-        +update(event) Notification
-    }
-    class EmailNotificationObserver {
-        +update(event) Notification
-    }
-    class SecurityTeamObserver {
-        +update(event) Notification
-    }
-
+    BankingFacade --> FraudHandler
     FraudHandler --> FraudHandler : next
     FraudHandler <|-- BalanceCheckHandler
     FraudHandler <|-- AmountLimitHandler
     FraudHandler <|-- GeoLocationHandler
     FraudHandler <|-- DeviceAndTimeHandler
-    TransactionEventManager o--> NotificationObserver : notifies
-    NotificationObserver <|.. SMSNotificationObserver
-    NotificationObserver <|.. EmailNotificationObserver
-    NotificationObserver <|.. SecurityTeamObserver
+    BankingFacade --> TransactionEventManager
+    TransactionEventManager o-- NotificationObserver
+    NotificationObserver <|-- SMSNotificationObserver
+    NotificationObserver <|-- EmailNotificationObserver
+    NotificationObserver <|-- SecurityTeamObserver
+    class Authenticator {
+      +verify(c,u,code)
+    }
+    class Backup {
+      +verify(c,u,code)
+    }
+    class Active {
+      +transition(card,action)
+    }
+    class Frozen {
+      +transition(card,action)
+    }
+    class Closed {
+      +transition(card,action)
+    }
+    class ReviewCommand {
+      +execute(c,req,actor,login,w)
+    }
+    class CardCommand {
+      +execute(c,req,actor,login,w)
+    }
+    class WebSocketObserver {
+      +run()
+    }

@@ -10,77 +10,113 @@ let db,
   speaker,
   lastFetch = 0;
 dark = true;
+const staffLanguage = () => btn(t("EN", "RU"), "toggleLang()", "", "icon");
+
 const sections = {
-  overview: ["layout-dashboard", "Мониторинг"],
-  users: ["users", "Клиенты"],
-  accounts: ["wallet", "Счета и карты"],
-  funding: ["wallet", "Пополнения"],
-  transactions: ["arrow-left-right", "Все переводы"],
-  fraud: ["shield-alert", "Расследования"],
-  alerts: ["bell", "Уведомления"],
-  developer: ["code-xml", "Разработчик"],
-  simulate: ["flask-conical", "Симулятор"],
-  rules: ["sliders-horizontal", "Правила"],
-  audit: ["scroll-text", "Журнал"],
-  roles: ["key-round", "Сотрудники"],
-  presentation: ["presentation", "Презентация"],
+  overview: ["layout-dashboard", t("Мониторинг", "Monitoring")],
+  users: ["users", t("Клиенты", "Customers")],
+  accounts: ["wallet", t("Счета и карты", "Accounts and cards")],
+  funding: ["wallet", t("Пополнения", "Top-ups")],
+  transactions: ["arrow-left-right", t("Все переводы", "All transfers")],
+  fraud: ["shield-alert", t("Расследования", "Investigations")],
+  alerts: ["bell", t("Уведомления", "Notifications")],
+  developer: ["code-xml", t("Разработчик", "Developer")],
+  simulate: ["flask-conical", t("Симулятор", "Simulator")],
+  rules: ["sliders-horizontal", t("Правила", "Rules")],
+  audit: ["scroll-text", t("Журнал", "Audit log")],
+  roles: ["key-round", t("Сотрудники", "Staff")],
+  presentation: ["presentation", t("Презентация", "Presentation")],
 };
 const roles = {
   super: "Super Admin",
-  admin: "Администратор",
-  security: "Аналитик",
-  disabled: "Отключён",
+  admin: t("Администратор", "Administrator"),
+  security: t("Аналитик", "Analyst"),
+  disabled: t("Отключён", "Disabled"),
 };
 const classes = {
-  normal: "Обычная",
-  suspicious: "Подозрительная",
-  high: "Высокий риск",
-  fraud: "Мошенничество",
-  false: "Ложное срабатывание",
+  normal: t("Обычная", "Normal"),
+  suspicious: t("Подозрительная", "Suspicious"),
+  high: t("Высокий риск", "High risk"),
+  fraud: t("Мошенничество", "Fraud"),
+  false: t("Ложное срабатывание", "False positive"),
 };
 const reasons = {
-  AmountLimitHandler: "Превышен лимит",
-  BalanceCheckHandler: "Недостаточно средств",
-  DeviceAndTimeHandler: "Ночь и новое устройство",
-  GeoLocationHandler: "Рискованный IP",
-  AccountAccessProxy: "Доступ запрещён",
+  AmountLimitHandler: t("Превышен лимит", "Limit exceeded"),
+  BalanceCheckHandler: t("Недостаточно средств", "Insufficient funds"),
+  DeviceAndTimeHandler: t("Ночь и новое устройство", "New device at night"),
+  GeoLocationHandler: t("Рискованный IP", "High-risk IP"),
+  AccountAccessProxy: t("Доступ запрещён", "Access denied"),
 };
 const kind = {
-  APPROVED: "Перевод выполнен",
-  BLOCKED: "Перевод отклонён",
-  REVIEW: "Решение аналитика",
-  REPORT: "Жалоба клиента",
-  SUSPEND: "Профиль заблокирован",
-  RESTORE: "Доступ восстановлен",
-  ROLE: "Роль изменена",
-  FREEZE: "Карта заморожена",
-  UNFREEZE: "Карта разморожена",
-  RULES: "Обновлены лимиты",
-  REGISTER: "Регистрация",
-  JOIN: "Новый гость",
-  LOGIN: "Вход",
-  LOGOUT: "Выход",
-  NEW_DEVICE: "Новое устройство",
-  STAFF_LOGIN: "Вход сотрудника",
-  STAFF_LOGOUT: "Выход сотрудника",
-  TOPUP: "Заявка на пополнение",
-  TOPUP_APPROVED: "Пополнение одобрено",
-  TOPUP_REJECTED: "Отказ в пополнении",
-  RECEIVED: "Поступление",
-  ANSWER: "Ответ клиента",
-  CASE_NOTICE: "Статус расследования",
-  CARD: "Новая карта",
-  PROFILE: "Профиль изменён",
-  STATE: "Действие с картой",
-  READ: "Уведомления прочитаны",
-  ENABLE: "Подключена 2FA",
-  DISABLE: "Отключена 2FA",
-  PASSWORD: "Смена пароля",
-  SETUP: "Настройка 2FA",
+  APPROVED: t("Перевод выполнен", "Transfer completed"),
+  BLOCKED: t("Перевод отклонён", "Transfer declined"),
+  REVIEW: t("Решение аналитика", "Analyst decision"),
+  REPORT: t("Жалоба клиента", "Customer report"),
+  SUSPEND: t("Профиль заблокирован", "Profile blocked"),
+  RESTORE: t("Доступ восстановлен", "Access restored"),
+  ROLE: t("Роль изменена", "Role changed"),
+  FREEZE: t("Карта заморожена", "Card frozen"),
+  UNFREEZE: t("Карта разморожена", "Card unfrozen"),
+  RULES: t("Обновлены лимиты", "Limits updated"),
+  REGISTER: t("Регистрация", "Registration"),
+  JOIN: t("Новый гость", "New guest"),
+  LOGIN: t("Вход", "Sign-in"),
+  LOGOUT: t("Выход", "Sign-out"),
+  NEW_DEVICE: t("Новое устройство", "New device"),
+  STAFF_LOGIN: t("Вход сотрудника", "Staff sign-in"),
+  STAFF_LOGOUT: t("Выход сотрудника", "Staff sign-out"),
+  TOPUP: t("Заявка на пополнение", "Top-up request"),
+  TOPUP_APPROVED: t("Пополнение одобрено", "Top-up approved"),
+  TOPUP_REJECTED: t("Отказ в пополнении", "Top-up declined"),
+  RECEIVED: t("Поступление", "Incoming transfer"),
+  ANSWER: t("Ответ клиента", "Customer reply"),
+  CASE_NOTICE: t("Статус расследования", "Case status"),
+  CARD: t("Новая карта", "New card"),
+  PROFILE: t("Профиль изменён", "Profile updated"),
+  STATE: t("Действие с картой", "Card action"),
+  READ: t("Уведомления прочитаны", "Notifications marked as read"),
+  ENABLE: t("Подключена 2FA", "2FA enabled"),
+  DISABLE: t("Отключена 2FA", "2FA disabled"),
+  PASSWORD: t("Смена пароля", "Password change"),
+  SETUP: t("Настройка 2FA", "Set up 2FA"),
 };
+// Translate generated labels only. Keep names, questions and comments as entered.
+function logDetail(event) {
+  const raw = event.detail || "";
+  if (ru) return raw;
+  if (event.kind === "REPORT" && raw === "Клиент сообщил о подозрительной операции")
+    return "Customer reported a suspicious transfer";
+  if (event.kind === "ANSWER" && raw === "Ответ клиента") return kind.ANSWER;
+  const prefix = {
+    APPROVED: "Перевод выполнен",
+    BLOCKED: "Перевод отклонён",
+    TOPUP: "Заявка на пополнение",
+    TOPUP_APPROVED: "Пополнение одобрено",
+    TOPUP_REJECTED: "Пополнение отклонено",
+    RECEIVED: "Поступление",
+  }[event.kind];
+  if (!prefix || !raw.startsWith(prefix + " · ")) return raw;
+  const suffix = raw.slice(prefix.length);
+  return kind[event.kind] + (event.kind === "APPROVED"
+    ? suffix.replace(" · зачислено на ", " · credited to ")
+    : suffix);
+}
+
+function caseText(entry) {
+  if (ru) return entry.text;
+  if (entry.actor === "Yulduz" && entry.text === "Открыто расследование")
+    return "Investigation opened";
+  if (entry.actor === "Клиент") {
+    if (entry.text === "Жалоба получателя") return "Recipient report";
+    if (entry.text === "Жалоба клиента") return "Customer report";
+    return entry.text;
+  }
+  return entry.text.replace(" · Вопрос: ", " · Question: ");
+}
+
 const key = (x) => encodeURIComponent(x).replaceAll("'", "%27");
 const person = (login) => db.people.find((p) => p.login === login);
-const who = (p) => esc(p?.name || "Система");
+const who = (p) => esc(p?.name || t("Система", "System"));
 const isBoss = () => db.role === "super";
 const controls = (k) =>
   !["roles", "rules", "simulate", "developer", "presentation"].includes(k) ||
@@ -90,7 +126,7 @@ const stat = (n, s, v) =>
   panel(
     `<div class="between"><small>${s}</small>${I(n)}</div><div class="num">${v}</div>`,
   );
-const none = (s = "Событий пока нет") => `<div class="empty">${s}</div>`;
+const none = (s = t("Событий пока нет", "No events yet")) => `<div class="empty">${s}</div>`;
 const optionList = (obj) =>
   Object.entries(obj)
     .map(([k, v]) => opt(k, v))
@@ -108,14 +144,16 @@ async function deskCall(k, d) {
   );
   if (!r.ok) {
     if (r.status === 401 && db) location.reload();
-    throw Error(
+    const error = new Error(
       {
-        400: "Проверь поля и лимиты",
-        401: "Проверь логин и пароль",
-        403: "Действие недоступно",
-        409: "Данные изменились. Открой запись заново.",
-      }[r.status] || "Нет ответа от сервера",
+        400: t("Проверь поля и лимиты", "Check the fields and limits"),
+        401: t("Проверь логин и пароль", "Check your username and password"),
+        403: t("Действие недоступно", "Action unavailable"),
+        409: t("Данные изменились. Открой запись заново.", "The record has changed. Open it again."),
+      }[r.status] || t("Нет ответа от сервера", "Server unavailable"),
     );
+    error.status = r.status;
+    throw error;
   }
   return r.json();
 }
@@ -128,9 +166,9 @@ async function initDesk() {
       watchStaff();
       return;
     } catch (e) {
-      if (!e.message.includes("пароль")) throw e;
+      if (e.status !== 401) throw e;
     }
-  app.innerHTML = `<div class="login"><div class="between">${brand}${badge("STAFF")}</div>${panel(form(setup ? "setup" : "login", "<h1>" + (setup ? "Главный администратор" : "Вход сотрудника") + "</h1><p>" + (setup ? "Первый запуск на Mac. Придумай отдельный логин и пароль от 8 символов. Сохрани их для следующих входов." : "Управление учебным банком с этого компьютера.") + "</p>" + input("name", "Логин сотрудника", "text", "required minlength=3 maxlength=35 autocomplete=username") + pwd(setup) + send(setup ? "Создать Super Admin" : "Войти", "arrow-right") + link("dashboard", "Клиентский кабинет", "user")))}</div>`;
+  app.innerHTML = `<div class="login"><div class="between">${brand}<div class="row">${badge("STAFF")}${staffLanguage()}</div></div>${panel(form(setup ? "setup" : "login", "<h1>" + (setup ? t("Главный администратор", "Super Admin") : t("Вход сотрудника", "Staff sign-in")) + "</h1><p>" + (setup ? t("Первый запуск на Mac. Придумай отдельный логин и пароль от 8 символов. Сохрани их для следующих входов.", "First-time setup. Create a separate username and a password of at least 8 characters. Save them for future sign-ins.") : t("Управление учебным банком с этого компьютера.", "Manage the practice bank from this computer.")) + "</p>" + input("name", t("Логин сотрудника", "Staff username"), "text", "required minlength=3 maxlength=35 autocomplete=username") + pwd(setup) + send(setup ? t("Создать Super Admin", "Create Super Admin") : t("Войти", "Sign in"), "arrow-right") + link("dashboard", t("Клиентский кабинет", "Customer portal"), "user")))}</div>`;
   refresh();
 }
 function allEvents() {
@@ -153,10 +191,10 @@ function classification(e) {
   return e.review?.decision || "";
 }
 function reason(e) {
-  if (e.topup) return "Пополнение";
+  if (e.topup) return t("Пополнение", "Top-up");
   return (
     reasons[e.fraud_pipeline.blocked_by] ||
-    (e.reported ? "Жалоба клиента" : "Проверки пройдены")
+    (e.reported ? t("Жалоба клиента", "Customer report") : t("Проверки пройдены", "All checks passed"))
   );
 }
 function byRef(id) {
@@ -179,7 +217,7 @@ function mount() {
     return;
   }
   document.title = sections[page][1] + " · Yulduz Bank";
-  app.innerHTML = `<aside>${brand}<div class="navlabel">УПРАВЛЕНИЕ БАНКОМ</div><nav>${Object.entries(
+  app.innerHTML = `<aside>${brand}<div class="navlabel">${t("УПРАВЛЕНИЕ БАНКОМ", "BANK MANAGEMENT")}</div><nav>${Object.entries(
     sections,
   )
     .filter(([k]) => controls(k))
@@ -191,15 +229,15 @@ function mount() {
     )
     .join(
       "",
-    )}</nav><div class="foot"><div class="row profile"><span class="avatar">${I("shield-check")}</span><div class="grow"><b class="clip">${esc(db.login)}</b><small>${roles[db.role]}</small></div>${icon("log-out", "perform('logout')", "Выйти")}</div></div></aside>
- <main onclick="$('aside').classList.remove('show')"><div class="content"><header class="between"><div class="row">${icon("menu", "event.stopPropagation();$('aside').classList.add('show')", "Меню", "menu")}<div><h1>${sections[page][1]}</h1><p>Yulduz Bank · Учебная среда</p></div></div><div class="row"><span id="live"></span><a class="icon" href="/dashboard" target="_blank" title="Клиентский кабинет">${I("user")}</a>${icon(speaker ? "volume-2" : "volume-x", "sound(this)", "Звук предупреждений")}${icon("qr-code", "pair()", "Подключить телефон")}<a class="icon" href="#alerts" aria-label="Уведомления">${I("bell")}<span id="count"></span></a></div></header><div id="body"></div></div></main>`;
+    )}</nav><div class="foot"><div class="row profile"><span class="avatar">${I("shield-check")}</span><div class="grow"><b class="clip">${esc(db.login)}</b><small>${roles[db.role]}</small></div>${icon("log-out", "perform('logout')", t("Выйти", "Sign out"))}</div></div></aside>
+ <main onclick="$('aside').classList.remove('show')"><div class="content"><header class="between"><div class="row">${icon("menu", "event.stopPropagation();$('aside').classList.add('show')", t("Меню", "Menu"), "menu")}<div><h1>${sections[page][1]}</h1><p>Yulduz Bank · ${t("Учебная среда", "Practice bank")}</p></div></div><div class="row"><span id="live"></span>${staffLanguage()}<a class="icon" href="/dashboard" target="_blank" title="${t("Клиентский кабинет", "Customer portal")}">${I("user")}</a>${icon(speaker ? "volume-2" : "volume-x", "sound(this)", t("Звук предупреждений", "Alert sound"))}${icon("qr-code", "pair()", t("Подключить телефон", "Connect phone"))}<a class="icon" href="#alerts" aria-label="${t("Уведомления", "Notifications")}">${I("bell")}<span id="count"></span></a></div></header><div id="body"></div></div></main>`;
   render();
   window.scrollTo(0, 0);
 }
 function render() {
   if (!db || page === "presentation") return;
   $("#live").innerHTML = badge(
-    connected ? "● В сети" : "Подключение…",
+    connected ? t("● В сети", "● Online") : t("Подключение…", "Connecting…"),
     connected ? "" : "warn",
   );
   $("#count").innerHTML = unreadAdmin()
@@ -243,12 +281,73 @@ function render() {
 }
 function pairHTML() {
   return db.url
-    ? `<div class="center"><img class="qr" src="data:image/svg+xml;base64,${db.qr}" alt="QR для входа гостя"><b class="address">${esc(db.url)}</b><small>Одна сеть Wi-Fi с Mac. Вводи только вымышленные данные.</small></div>`
-    : none("Нет адреса Wi-Fi. Подключи Mac к сети и перезапусти сервер.");
+    ? `<div class="center"><img class="qr" src="data:image/svg+xml;base64,${db.qr}" alt="QR ${t("для входа гостя", "for guest access")}"><b class="address">${esc(db.url)}</b><small>${t("Одна сеть Wi-Fi с Mac. Вводи только вымышленные данные.", "Use the same Wi-Fi network as the Mac. Use fictional data only.")}</small></div>`
+    : none(t("Нет адреса Wi-Fi. Подключи Mac к сети и перезапусти сервер.", "No Wi-Fi address. Connect your Mac to the network and restart the server."));
 }
 function pair() {
-  modal("Подключить телефон", pairHTML());
+  modal(t("Подключить телефон", "Connect phone"), pairHTML());
 }
+function riskGroup(e) {
+  if (classification(e)) return classification(e);
+  const score = e.fraud_pipeline.total_risk_score;
+  if (score >= 70) return "high";
+  if (score >= 50 || e.reported) return "suspicious";
+  return isPending(e) ? "pending" : "normal";
+}
+
+function transferRisk(events) {
+  const groups = [
+    ["normal", "#48b99b", classes.normal],
+    ["pending", "#86baff", t("На проверке", "Under review")],
+    ["suspicious", "#f5c267", classes.suspicious],
+    ["high", "#ff9363", classes.high],
+    ["fraud", "#ff657d", classes.fraud],
+    ["false", "#baafff", classes.false],
+  ];
+  const totals = new Map();
+  let exposure = 0;
+  for (const e of events) {
+    const group = riskGroup(e);
+    totals.set(group, (totals.get(group) || 0) + 1);
+    if (group === "suspicious" || group === "high") exposure += e.transaction.amount;
+  }
+  const stops = [];
+  let offset = 0;
+  const rows = groups.map(([group, color, label]) => {
+    const count = totals.get(group) || 0;
+    const start = offset;
+    offset += count;
+    if (count) stops.push(`${color} ${100 * start / events.length}% ${100 * offset / events.length}%`);
+    return `<li><i style="background:${color}"></i>${label}<b>${count}</b></li>`;
+  }).join("");
+  const fill = stops.length ? `conic-gradient(${stops.join(",")})` : "var(--line)";
+  return panel(head(t("Риски переводов", "Transfer risk"), `<small>${period} ${t("дней", "days")}</small>`) +
+    `<div class="risk-chart"><div class="risk-ring" style="background:${fill}"><div><strong>${events.length}</strong><small>${t("Всего", "Total")}</small></div></div>
+    <ul>${rows}</ul></div><div class="risk-sum"><small>${t("Сумма подозрительных попыток и попыток высокого риска", "Value of suspicious and high-risk attempts")}</small><strong>${money(exposure)}</strong></div>`);
+}
+
+function criticalAlerts(events) {
+  const byId = new Map(events.map(e => [txid(e), e]));
+  const rows = [];
+  for (const log of db.log) {
+    if (!log.alert && log.kind !== "REVIEW") continue;
+    const e = byId.get(log.ref);
+    if (!e) continue;
+    const group = riskGroup(e);
+    if (["normal", "false"].includes(classification(e))) continue;
+    if (group !== "fraud" && group !== "high" && caseOf(e)?.priority !== "critical") continue;
+    byId.delete(log.ref);
+    const label = group === "fraud" ? classes.fraud : group === "high" ? classes.high : levels.critical;
+    rows.push(`<button class="item" onclick="inspectTx(decodeURIComponent('${key(log.ref)}'))">
+      <span class="ico bad">${I("shield-alert")}</span><div class="grow"><b class="clip">${who(e.p)}</b>
+      <small>${date(log.stamp)} · ${reason(e)}</small></div><div class="right"><strong>${money(e.transaction.amount)}</strong>
+      <small class="bad">${label}</small></div>${I("chevron-right")}</button>`);
+    if (rows.length === 3) break;
+  }
+  return panel(head(t("Критические уведомления", "Critical alerts"), link("admin#alerts", t("Все →", "All →"))) +
+    (rows.join("") || none(t("Критических уведомлений нет", "No critical alerts"))));
+}
+
 function overview() {
   const all = allEvents(),
     pending = all.filter((e) => isPending(e)),
@@ -259,12 +358,15 @@ function overview() {
     return { d, total: 0, blocked: 0, fraud: 0 };
   });
   const counts = {};
-  for (const e of all) {
+  const transfers = all.filter(e => !e.topup);
+  const recent = [];
+  for (const e of transfers) {
     let b = bins.find(
       (b) =>
         b.d.toDateString() === new Date(e.transaction.timestamp).toDateString(),
     );
     if (!b) continue;
+    recent.push(e);
     b.total++;
     if (classification(e) === "fraud") b.fraud++;
     if (!e.approved) {
@@ -274,9 +376,9 @@ function overview() {
   }
   const max = Math.max(1, ...bins.map((b) => b.total)),
     sum = bins.reduce((s, b) => s + b.blocked, 0);
-  const plot = `<div class="between"><h2>Активность</h2><select class="tiny" aria-label="Период" onchange="period=+this.value;render()">${[7, 30].map((n) => `<option value="${n}" ${period === n ? "selected" : ""}>${n} дней</option>`).join("")}</select></div><div class="row gap wrap">${badge("Всего " + bins.reduce((s, b) => s + b.total, 0))}${badge("Отклонено " + sum, "bad")}${badge("Мошенничество " + bins.reduce((n, b) => n + b.fraud, 0), "warn")}</div><div class="bars">${bins.map((b, i) => `<div title="${b.d.toLocaleDateString()} · всего ${b.total}, отказов ${b.blocked}, мошенничество ${b.fraud}"><span style="height:${(100 * b.total) / max}%"><b style="height:${(100 * b.blocked) / (b.total || 1)}%"></b></span><i style="height:${(100 * b.fraud) / max}%"></i><small>${period === 7 || i % 5 === 0 ? b.d.getDate() : ""}</small></div>`).join("")}</div>`;
-  return `<div class="stats">${stat("users", "Клиенты", db.people.length)}${stat("radio", "Онлайн", online)}${stat("shield-alert", "Ждут проверки", pending.length)}${stat("arrow-left-right", "Оборот за всё время", money(all.reduce((n, e) => n + (e.approved ? e.transaction.amount : 0), 0)))}</div><div class="duo gap"><div class="stack">${panel(plot)}${panel(head("Лента операций", link("admin#transactions", "Все →")) + all.slice(0, 6).map(entry).join(""))}</div><div class="stack">${panel(head("Вход с телефона") + pairHTML())}${panel(head("Подключения") + (db.online.map(([l, ip, d]) => `<div class="item">${I("smartphone")}<div class="grow">${who(person(l))}<small>${esc(d)} · ${esc(ip)}</small></div></div>`).join("") || none("Ожидаем клиента")))}${panel(
-    head("Причины отказов") +
+  const plot = `<div class="between"><h2>${t("Активность", "Activity")}</h2><select class="tiny" aria-label="${t("Период", "Period")}" onchange="period=+this.value;render()">${[7, 30].map((n) => `<option value="${n}" ${period === n ? "selected" : ""}>${n} ${t("дней", "days")}</option>`).join("")}</select></div><div class="row gap wrap">${badge(t("Всего ", "Total ") + bins.reduce((s, b) => s + b.total, 0))}${badge(t("Отклонено ", "Declined ") + sum, "bad")}${badge(t("Мошенничество ", "Fraud ") + bins.reduce((n, b) => n + b.fraud, 0), "warn")}</div><div class="bars">${bins.map((b, i) => `<div title="${b.d.toLocaleDateString(t("ru-RU", "en-GB"))} · ${t("всего", "total")} ${b.total}, ${t("отказов", "declined")} ${b.blocked}, ${t("мошенничество", "fraud")} ${b.fraud}"><span style="height:${(100 * b.total) / max}%"><b style="height:${(100 * b.blocked) / (b.total || 1)}%"></b></span><i style="height:${(100 * b.fraud) / max}%"></i><small>${period === 7 || i % 5 === 0 ? b.d.getDate() : ""}</small></div>`).join("")}</div>`;
+  return `<div class="stats">${stat("users", t("Клиенты", "Customers"), db.people.length)}${stat("radio", t("Онлайн", "Online"), online)}${stat("shield-alert", t("Ждут проверки", "Awaiting review"), pending.length)}${stat("arrow-left-right", t("Оборот за всё время", "All-time volume"), money(all.reduce((n, e) => n + (e.approved ? e.transaction.amount : 0), 0)))}</div><div class="duo gap"><div class="stack">${panel(plot)}${criticalAlerts(transfers)}${panel(head(t("Лента операций", "Activity feed"), link("admin#transactions", t("Все →", "All →"))) + all.slice(0, 6).map(entry).join(""))}</div><div class="stack">${transferRisk(recent)}${panel(head(t("Подключения", "Connections")) + (db.online.map(([l, ip, d]) => `<div class="item">${I("smartphone")}<div class="grow">${who(person(l))}<small>${esc(d)} · ${esc(ip)}</small></div></div>`).join("") || none(t("Ожидаем клиента", "Waiting for a customer"))))}${panel(
+    head(t("Причины отказов", "Reasons for declines")) +
       (Object.entries(counts)
         .map(
           ([k, v]) =>
@@ -286,18 +388,18 @@ function overview() {
   )}</div></div>`;
 }
 const phases = {
-  open: "Открыто",
-  investigating: "В работе",
-  waiting: "Ждём клиента",
-  fraud: "Мошенничество",
-  false: "Ложное срабатывание",
-  closed: "Закрыто",
+  open: t("Открыто", "Open"),
+  investigating: t("В работе", "In progress"),
+  waiting: t("Ждём клиента", "Awaiting customer"),
+  fraud: t("Мошенничество", "Fraud"),
+  false: t("Ложное срабатывание", "False positive"),
+  closed: t("Закрыто", "Closed"),
 };
 const levels = {
-  low: "Низкий",
-  medium: "Средний",
-  high: "Высокий",
-  critical: "Критический",
+  low: t("Низкий", "Low"),
+  medium: t("Средний", "Medium"),
+  high: t("Высокий", "High"),
+  critical: t("Критический", "Critical"),
 };
 const caseId = (a) => "INC-" + String(a.id).padStart(6, "0");
 const caseOf = (e) => db.cases?.[txid(e)];
@@ -318,7 +420,7 @@ function filterSelect(text, values, chosen, variable) {
 function caseBoard() {
   let all = Object.values(db.cases || {});
   const options = Object.fromEntries((db.agents || []).map((v) => [v, v]));
-  return `<div class="row wrap">${badge("Активные · " + all.filter((c) => c.status !== "closed").length)}${badge("Ждём ответа · " + all.filter((c) => c.status === "waiting").length, "warn")}${badge("Закрыто · " + all.filter((c) => c.status === "closed").length)}</div><div class="row wrap gap">${filterSelect("Все статусы", phases, phaseFilter, "phaseFilter")}${filterSelect("Все приоритеты", levels, priorityFilter, "priorityFilter")}${filterSelect("Все сотрудники", { "-": "Не назначен", ...options }, ownerFilter, "ownerFilter")}</div><br>`;
+  return `<div class="row wrap">${badge(t("Активные · ", "Active · ") + all.filter((c) => c.status !== "closed").length)}${badge(t("Ждём ответа · ", "Awaiting reply · ") + all.filter((c) => c.status === "waiting").length, "warn")}${badge(t("Закрыто · ", "Closed · ") + all.filter((c) => c.status === "closed").length)}</div><div class="row wrap gap">${filterSelect(t("Все статусы", "All statuses"), phases, phaseFilter, "phaseFilter")}${filterSelect(t("Все приоритеты", "All priorities"), levels, priorityFilter, "priorityFilter")}${filterSelect(t("Все сотрудники", "All staff"), { "-": t("Не назначен", "Unassigned"), ...options }, ownerFilter, "ownerFilter")}</div><br>`;
 }
 function caseMatch(e) {
   const a = caseOf(e);
@@ -332,7 +434,7 @@ function caseMatch(e) {
 function caseRow(e) {
   const a = caseOf(e);
   if (!a) return "";
-  return `<div class="row wrap caseLine">${badge(caseId(a))}${badge(phases[a.status], a.status === "waiting" ? "warn" : "")}${badge(levels[a.priority], a.priority === "critical" ? "bad" : "")}<small>${esc(a.assignee || "Без ответственного")}</small></div>`;
+  return `<div class="row wrap caseLine">${badge(caseId(a))}${badge(phases[a.status], a.status === "waiting" ? "warn" : "")}${badge(levels[a.priority], a.priority === "critical" ? "bad" : "")}<small>${esc(a.assignee || t("Без ответственного", "Unassigned"))}</small></div>`;
 }
 function caseForm(e) {
   const a = caseOf(e);
@@ -340,43 +442,43 @@ function caseForm(e) {
   const history = (a?.history || [])
     .map(
       (h) =>
-        `<div class="caseStep"><small>${date(h.stamp)} · ${esc(h.actor)} · ${phases[h.status]} · ${levels[h.priority] || ""} ${h.assignee ? " → " + esc(h.assignee) : ""}</small><p>${esc(h.text)}</p></div>`,
+        `<div class="caseStep"><small>${date(h.stamp)} · ${esc(h.actor === "Клиент" ? t("Клиент", "Customer") : h.actor)} · ${phases[h.status]} · ${levels[h.priority] || ""} ${h.assignee ? " → " + esc(h.assignee) : ""}</small><p>${esc(caseText(h))}</p></div>`,
     )
     .join("");
   return (
     head(
-      a ? caseId(a) : "Новое расследование",
-      badge(phases[a?.status] || "Новая проверка"),
+      a ? caseId(a) : t("Новое расследование", "New investigation"),
+      badge(phases[a?.status] || t("Новая проверка", "New review")),
     ) +
     form(
       "review",
       '<div class="two">' +
-        select("assignee", "Ответственный", opts) +
-        select("priority", "Приоритет", optionList(levels)) +
+        select("assignee", t("Ответственный", "Assignee"), opts) +
+        select("priority", t("Приоритет", "Priority"), optionList(levels)) +
         "</div>" +
         select(
           "status",
-          "Статус",
+          t("Статус", "Status"),
           optionList(
             a?.status === "closed"
-              ? { investigating: "Возобновить расследование" }
+              ? { investigating: t("Возобновить расследование", "Reopen investigation") }
               : phases,
           ),
           'onchange="syncCase(this.form)"',
         ) +
-        select("decision", "Класс операции", "") +
+        select("decision", t("Класс операции", "Classification"), "") +
         input(
           "comment",
-          "Внутренний комментарий",
+          t("Внутренний комментарий", "Internal comment"),
           "text",
           "required maxlength=500",
         ) +
         '<div id="askClient">' +
-        input("question", "Вопрос клиенту", "text", "maxlength=300") +
+        input("question", t("Вопрос клиенту", "Question for customer"), "text", "maxlength=300") +
         "</div>" +
-        send(a?.status === "closed" ? "Возобновить" : "Сохранить", "check"),
+        send(a?.status === "closed" ? t("Возобновить", "Reopen") : t("Сохранить", "Save"), "check"),
     ) +
-    (history ? "<h3>Хронология</h3>" + history : "")
+    (history ? t("<h3>Хронология</h3>", "<h3>Timeline</h3>") + history : "")
   );
 }
 function syncCase(f, preferred) {
@@ -410,9 +512,9 @@ function initCase(e, f) {
   syncCase(f, e.review?.decision);
 }
 const fundingNames = {
-  pending: "Ожидает",
-  approved: "Одобрено",
-  rejected: "Отказ",
+  pending: t("Ожидает", "Pending"),
+  approved: t("Одобрено", "Approved"),
+  rejected: t("Отказ", "Declined"),
 };
 function requests() {
   return db.people
@@ -430,56 +532,56 @@ function fundingDesk() {
       (!group || group === a.status),
   );
   return panel(
-    search({ "": "Все заявки", ...fundingNames }) +
+    search({ "": t("Все заявки", "All requests"), ...fundingNames }) +
       "<br>" +
       head(
-        "Ожидают решения",
+        t("Ожидают решения", "Awaiting a decision"),
         badge(requests().filter((a) => a.status === "pending").length),
       ) +
       (rows
         .map(
           (a) =>
-            `<div class="item wrap"><div class="grow"><b>${who(a.p)} · ${esc(a.p.login)}</b><small>${a.id} · ${a.card} · ${date(a.created)}</small>${a.actor ? "<small>" + esc(a.actor) + " · " + date(a.decided) + " · " + esc(a.reason) + "</small>" : ""}</div><b>${money(a.amount)}</b>${a.status === "pending" && db.role !== "security" ? btn("Рассмотреть", "openRequest('" + a.id + "')", "arrow-right", "btn") : badge(fundingNames[a.status], a.status === "rejected" ? "bad" : "")}</div>`,
+            `<div class="item wrap"><div class="grow"><b>${who(a.p)} · ${esc(a.p.login)}</b><small>${a.id} · ${a.card} · ${date(a.created)}</small>${a.actor ? "<small>" + esc(a.actor) + " · " + date(a.decided) + " · " + esc(a.reason) + "</small>" : ""}</div><b>${money(a.amount)}</b>${a.status === "pending" && db.role !== "security" ? btn(t("Рассмотреть", "Review"), "openRequest('" + a.id + "')", "arrow-right", "btn") : badge(fundingNames[a.status], a.status === "rejected" ? "bad" : "")}</div>`,
         )
-        .join("") || none("Нет заявок")),
+        .join("") || none(t("Нет заявок", "No requests"))),
   );
 }
 function openRequest(id) {
   const a = requests().find((a) => a.id === id);
   if (!a) return;
   modal(
-    "Заявка " + id,
+    t("Заявка ", "Request ") + id,
     form(
       "topup",
       `<input type="hidden" name="login" value="${esc(a.p.login)}"><input type="hidden" name="ref" value="${id}"><div class="num">${money(a.amount)}</div><p>${who(a.p)} · ${esc(a.p.login)} · ${a.card}</p>` +
         select(
           "status",
-          "Решение",
+          t("Решение", "Decision"),
           optionList({
-            approved: "Одобрить и зачислить",
-            rejected: "Отклонить",
+            approved: t("Одобрить и зачислить", "Approve and credit"),
+            rejected: t("Отклонить", "Decline"),
           }),
           "onchange=\"this.form.elements.reason.required=this.value==='rejected'\"",
         ) +
         input(
           "reason",
-          "Комментарий клиенту (обязателен при отказе)",
+          t("Комментарий клиенту (обязателен при отказе)", "Message to customer (required if declined)"),
           "text",
           "maxlength=300",
         ) +
-        send("Подтвердить", "check"),
+        send(t("Подтвердить", "Confirm"), "check"),
     ),
   );
 }
 
 function entry(e) {
   let v = e.transaction;
-  return `<button class="item" onclick="inspectTx('${txid(e)}')"><span class="ico ${e.approved ? "" : "bad"}">${I(e.approved ? "arrow-up-right" : "shield-alert")}</span><div class="grow"><b class="clip">${who(e.p)}</b>${page === "fraud" ? caseRow(e) : ""}<small>${date(v.timestamp)} · ${esc(txid(e))}</small></div><div class="desk right">${e.review ? badge(classes[classification(e)], classification(e) === "fraud" ? "bad" : "") : isCase(e) ? badge("На проверке", "warn") : ""}<small>${reason(e)}</small></div><div class="right"><strong>${money(v.amount)}</strong><small class="${e.approved ? "good" : "bad"}">${e.approved ? "Одобрено" : "Отказ"} · ${e.fraud_pipeline.total_risk_score}</small></div>${I("chevron-right")}</button>`;
+  return `<button class="item" onclick="inspectTx('${txid(e)}')"><span class="ico ${e.approved ? "" : "bad"}">${I(e.approved ? "arrow-up-right" : "shield-alert")}</span><div class="grow"><b class="clip">${who(e.p)}</b>${page === "fraud" ? caseRow(e) : ""}<small>${date(v.timestamp)} · ${esc(txid(e))}</small></div><div class="desk right">${e.review ? badge(classes[classification(e)], classification(e) === "fraud" ? "bad" : "") : isCase(e) ? badge(t("На проверке", "Under review"), "warn") : ""}<small>${reason(e)}</small></div><div class="right"><strong>${money(v.amount)}</strong><small class="${e.approved ? "good" : "bad"}">${e.approved ? t("Одобрено", "Approved") : t("Отказ", "Declined")} · ${e.fraud_pipeline.total_risk_score}</small></div>${I("chevron-right")}</button>`;
 }
 function search(options) {
-  return `<div class="row"><input id="query" type="search" placeholder="Имя, логин, карта или ID" value="${esc(filterText)}" oninput="filterText=this.value;render()">${
+  return `<div class="row"><input id="query" type="search" placeholder="${t("Имя, логин, карта или", "Name, username, card or")} ID" value="${esc(filterText)}" oninput="filterText=this.value;render()">${
     options
-      ? `<select class="tiny" aria-label="Категория" onchange="group=this.value;render()">${Object.entries(
+      ? `<select class="tiny" aria-label="${t("Категория", "Category")}" onchange="group=this.value;render()">${Object.entries(
           options,
         )
           .map(
@@ -519,23 +621,23 @@ function listing() {
   return panel(
     (page === "fraud" ? caseBoard() : "") +
       search({
-        "": "Все классы",
-        pending: "На проверке",
-        report: "Жалоба",
-        ok: "Одобрено",
-        blocked: "Отклонено",
+        "": t("Все классы", "All classifications"),
+        pending: t("На проверке", "Under review"),
+        report: t("Жалоба", "Report"),
+        ok: t("Одобрено", "Approved"),
+        blocked: t("Отклонено", "Declined"),
         ...classes,
         ...reasons,
       }) +
-      `<p class="gap">Найдено · ${list.length} ${page === "developer" ? " · Выбери операцию для разбора по паттернам" : ""}</p>` +
-      (list.map(entry).join("") || none("Нет совпадений")),
+      `<p class="gap">${t("Найдено ·", "Results ·")} ${list.length} ${page === "developer" ? t(" · Выбери операцию для разбора по паттернам", " · Select a transfer to inspect its design patterns") : ""}</p>` +
+      (list.map(entry).join("") || none(t("Нет совпадений", "No matches"))),
   );
 }
 function manageCard(p, c) {
   if (db.role === "security" || c.closed) return "";
   const act = c.is_frozen ? "unfreeze" : "freeze";
   return btn(
-    c.is_frozen ? "Разморозить" : "Заморозить",
+    c.is_frozen ? t("Разморозить", "Unfreeze") : t("Заморозить", "Freeze"),
     `cardOp('${key(p.login)}','${cid(c)}','${act}')`,
     c.is_frozen ? "sun" : "snowflake",
     "soft",
@@ -544,7 +646,7 @@ function manageCard(p, c) {
 function cardOp(user, id, op) {
   if (
     confirm(
-      (op === "freeze" ? "Заморозить " : "Разморозить ") +
+      (op === "freeze" ? t("Заморозить ", "Freeze ") : t("Разморозить ", "Unfreeze ")) +
         id +
         " · " +
         decodeURIComponent(user) +
@@ -561,9 +663,9 @@ function inspectTx(id) {
     v = e.transaction,
     c = p.cards[v.sender_account_id] || p.cards[v.receiver_account_id];
 
-  const info = `<div class="between wrap"><div class="num">${money(v.amount)}</div>${badge(e.approved ? "Одобрено" : "Отклонено", e.approved ? "" : "bad")}${badge("Риск · " + e.fraud_pipeline.total_risk_score, "warn")}</div><p>${who(p)} · ${date(v.timestamp)}<br>${esc(v.sender_account_id)} → ${esc(v.receiver_account_id)} ${e.peer_name ? esc(e.peer_name) + " · " + esc(e.peer_login) : ""} · ${esc(v.description)}</p><div class="hint">${reason(e)}${e.reported ? " · Есть жалоба клиента" : ""}<br>${esc(e.device || "Демо")} · IP ${esc(e.source_ip || v.ip_address)}${v.is_night_time ? " · Ночь" : ""}${v.is_new_device ? " · Новое устройство" : ""}</div>`;
+  const info = `<div class="between wrap"><div class="num">${money(v.amount)}</div>${badge(e.approved ? t("Одобрено", "Approved") : t("Отклонено", "Declined"), e.approved ? "" : "bad")}${badge(t("Риск · ", "Risk · ") + e.fraud_pipeline.total_risk_score, "warn")}</div><p>${who(p)} · ${date(v.timestamp)}<br>${esc(v.sender_account_id)} → ${esc(v.receiver_account_id)} ${e.peer_name ? esc(e.peer_name) + " · " + esc(e.peer_login) : ""} · ${esc(v.description)}</p><div class="hint">${reason(e)}${e.reported ? t(" · Есть жалоба клиента", " · Customer report") : ""}<br>${esc(e.device || t("Демо", "Demo"))} · IP ${esc(e.source_ip || v.ip_address)}${v.is_night_time ? t(" · Ночь", " · Night") : ""}${v.is_new_device ? t(" · Новое устройство", " · New device") : ""}</div>`;
   const dev = isBoss()
-    ? `<details ${page === "developer" ? "open" : ""}><summary>Разработчик · путь операции</summary>${step("Factory Method", esc(c.account_type) + " · " + cid(c))}${step("BankingFacade", "execute_transfer")}${step("TransactionBuilder", esc(v.ip_address) + " · " + esc(v.geolocation))}${e.fraud_pipeline.blocked_by === "AccountAccessProxy" ? "" : step("AccountAccessProxy", "CUSTOMER") + "<h3>Chain of Responsibility</h3>"}${trace(e, true)}${e.cashback ? step("Cashback · Decorator", money(e.cashback)) : ""}${step("Observer", e.notifications.map((n) => esc(n.channel)).join(" · "))}</details>`
+    ? `<details ${page === "developer" ? "open" : ""}><summary>${t("Разработчик · путь операции", "Developer · transaction trace")}</summary>${step("Factory Method", esc(c.account_type) + " · " + cid(c))}${step("BankingFacade", "execute_transfer")}${step("TransactionBuilder", esc(v.ip_address) + " · " + esc(v.geolocation))}${e.fraud_pipeline.blocked_by === "AccountAccessProxy" ? "" : step("AccountAccessProxy", "CUSTOMER") + "<h3>Chain of Responsibility</h3>"}${trace(e, true)}${e.cashback ? step("Cashback · Decorator", money(e.cashback)) : ""}${step("Observer", e.notifications.map((n) => esc(n.channel)).join(" · "))}</details>`
     : "";
   modal(
     id,
@@ -578,7 +680,7 @@ function customers() {
         .filter((p) => matches(p.login, p.name))
         .map(
           (p) =>
-            `<div class="item wrap"><span class="avatar">${esc(p.name[0])}</span><div class="grow">${who(p)}<small>${esc(p.login)} · ${p.events.length} операций</small></div>${badge(p.blocked ? "Заблокирован" : db.online.some((a) => a[0] === p.login) ? "Онлайн" : "Офлайн", p.blocked ? "bad" : "")}${btn("История", `findUser('${key(p.login)}')`, "history")}${db.role === "security" || p.login === "demo" ? "" : btn(p.blocked ? "Вернуть доступ" : "Заблокировать", `blockUser('${key(p.login)}',${!p.blocked})`, p.blocked ? "unlock" : "lock")}</div>`,
+            `<div class="item wrap"><span class="avatar">${esc(p.name[0])}</span><div class="grow">${who(p)}<small>${esc(p.login)} · ${p.events.length} ${t("операций", "transactions")}</small></div>${badge(p.blocked ? t("Заблокирован", "Blocked") : db.online.some((a) => a[0] === p.login) ? t("Онлайн", "Online") : t("Офлайн", "Offline"), p.blocked ? "bad" : "")}${btn(t("История", "History"), `findUser('${key(p.login)}')`, "history")}${db.role === "security" || p.login === "demo" ? "" : btn(p.blocked ? t("Вернуть доступ", "Restore access") : t("Заблокировать", "Block"), `blockUser('${key(p.login)}',${!p.blocked})`, p.blocked ? "unlock" : "lock")}</div>`,
         )
         .join(""),
   );
@@ -592,7 +694,7 @@ function findUser(k) {
 function blockUser(k, blocked) {
   if (
     confirm(
-      (blocked ? "Закрыть доступ для " : "Восстановить доступ для ") +
+      (blocked ? t("Закрыть доступ для ", "Block access for ") : t("Восстановить доступ для ", "Restore access for ")) +
         decodeURIComponent(k) +
         "?",
     )
@@ -625,22 +727,22 @@ function logs(alerts) {
         l.kind,
         kind[l.kind],
         l.ref,
-        l.detail,
+        logDetail(l),
         person(l.customer)?.name,
       ),
   );
   return panel(
     (alerts
       ? head(
-          "Сигналы безопасности",
-          btn("Прочитано", "perform('seen')", "check-check", "link"),
+          t("Сигналы безопасности", "Security alerts"),
+          btn(t("Прочитано", "Mark as read"), "perform('seen')", "check-check", "link"),
         ) + "<br>"
       : "") +
       search() +
       (lines
         .map(
           (l) =>
-            `<div class="item"><div class="grow">${esc(kind[l.kind] || l.kind)} · ${esc(l.actor)} ${l.customer && l.customer !== l.actor ? " → " + esc(l.customer) : ""}<small>${date(l.stamp)} · ${esc(l.device)} · ${esc(l.ip)} · ${esc(l.detail)}</small></div>${l.alert && l.seq > db.seen ? badge("Новое", "warn") : ""}${l.ref ? btn(esc(l.ref), `inspectTx('${l.ref}')`, "arrow-up-right", "link") : ""}</div>`,
+            `<div class="item"><div class="grow">${esc(kind[l.kind] || l.kind)} · ${esc(l.actor)} ${l.customer && l.customer !== l.actor ? " → " + esc(l.customer) : ""}<small>${date(l.stamp)} · ${esc(l.device)} · ${esc(l.ip)} · ${esc(logDetail(l))}</small></div>${l.alert && l.seq > db.seen ? badge(t("Новое", "New"), "warn") : ""}${l.ref ? btn(esc(l.ref), `inspectTx('${l.ref}')`, "arrow-up-right", "link") : ""}</div>`,
         )
         .join("") || none()),
   );
@@ -649,21 +751,21 @@ function limits() {
   return panel(
     form(
       "rules",
-      "<h2>Лимиты для новых операций</h2><p>Изменения применяются ко всем клиентам. История сохраняет предыдущие решения.</p>" +
+      t("<h2>Лимиты для новых операций</h2><p>Изменения применяются ко всем клиентам. История сохраняет предыдущие решения.</p>", "<h2>Limits for new transfers</h2><p>Changes apply to all customers. Previous decisions remain in the history.</p>") +
         input(
           "limit",
-          "Максимальная сумма перевода, USD",
+          t("Максимальная сумма перевода, USD", "Maximum transfer amount, USD"),
           "number",
           `required min=1 max=1000000 value="${db.rules.limit}"`,
         ) +
         input(
           "night",
-          "Порог ночного перевода с нового устройства, USD",
+          t("Порог ночного перевода с нового устройства, USD", "Night transfer threshold for a new device, USD"),
           "number",
           `required min=1 max=1000000 value="${db.rules.night}"`,
         ) +
-        "<small>Ночной порог не может быть выше общего. Сигналы устройства и ночи задаются в симуляторе.</small>" +
-        send("Применить правила", "check"),
+        t("<small>Ночной порог не может быть выше общего. Сигналы устройства и ночи задаются в симуляторе.</small>", "<small>The night threshold cannot exceed the transfer limit. Set the device and time signals in the simulator.</small>") +
+        send(t("Применить правила", "Apply rules"), "check"),
     ),
   );
 }
@@ -673,22 +775,22 @@ function team() {
     panel(
       form(
         "role",
-        "<h2>Новый сотрудник</h2><p>Администратор управляет доступом и картами. Аналитик разбирает операции. Главный администратор также меняет роли и правила.</p>" +
-          input("name", "Логин", "text", "required minlength=3 maxlength=35") +
+        t("<h2>Новый сотрудник</h2><p>Администратор управляет доступом и картами. Аналитик разбирает операции. Главный администратор также меняет роли и правила.</p>", "<h2>New staff member</h2><p>Administrators manage access and cards. Analysts review transactions. Super Admins also manage roles and rules.</p>") +
+          input("name", t("Логин", "Username"), "text", "required minlength=3 maxlength=35") +
           pwd(true) +
           select(
             "role",
-            "Права",
+            t("Права", "Role"),
             optionList({ security: roles.security, admin: roles.admin }),
           ) +
-          send("Создать", "plus"),
+          send(t("Создать", "Create"), "plus"),
       ),
     ) +
     panel(
       db.staff
         .map(
           (s) =>
-            `<div class="item"><div class="grow">${esc(s.name)}<small>${roles[s.role]}</small></div>${s.role === "super" ? "" : `<select class="tiny" aria-label="Права" onchange="changeRole('${key(s.name)}',this.value)">${["security", "admin", "disabled"].map((r) => `<option value="${r}" ${s.role === r ? "selected" : ""}>${roles[r]}</option>`).join("")}</select>`}</div>`,
+            `<div class="item"><div class="grow">${esc(s.name)}<small>${roles[s.role]}</small></div>${s.role === "super" ? "" : `<select class="tiny" aria-label="${t("Права", "Role")}" onchange="changeRole('${key(s.name)}',this.value)">${["security", "admin", "disabled"].map((r) => `<option value="${r}" ${s.role === r ? "selected" : ""}>${roles[r]}</option>`).join("")}</select>`}</div>`,
         )
         .join(""),
     ) +
@@ -696,7 +798,7 @@ function team() {
   );
 }
 function changeRole(k, role) {
-  if (confirm("Изменить права сотрудника " + decodeURIComponent(k) + "?"))
+  if (confirm(t("Изменить права сотрудника ", "Change staff role ") + decodeURIComponent(k) + "?"))
     perform("role", { name: decodeURIComponent(k), role });
   else mount();
 }
@@ -709,8 +811,8 @@ function simulator() {
   cards = Object.values(me.cards);
   events = me.events;
   return (
-    '<div class="hint">Операции выполняются только в профиле demo. ' +
-    btn("Выпустить карту", "addCard()", "plus", "link") +
+    t('<div class="hint">Операции выполняются только в профиле demo. ', "<div class=\"hint\">Transactions affect only the demo profile. ") +
+    btn(t("Выпустить карту", "Issue card"), "addCard()", "plus", "link") +
     "</div><br>" +
     transfers()
   );
@@ -737,14 +839,14 @@ async function reloadDesk(notify = false) {
     if (!f.elements.comment.value) inspectTx(activeId);
     else
       f.querySelector(".error").textContent =
-        "Поступил ответ клиента. Сохрани текст комментария и открой дело заново.";
+        t("Поступил ответ клиента. Сохрани текст комментария и открой дело заново.", "Customer replied. Save your draft and reopen the case.");
   }
   if (notify) {
     const fresh = db.log.filter((l) => l.seq > prev && l.alert);
     if (fresh.length) {
       let l = fresh[0];
       const toast = $("#toast");
-      toast.innerHTML = `<button onclick="openSignal('${l.ref}')">${I("shield-alert")}<span>${esc(kind[l.kind])} · ${who(person(l.customer))}<br>${esc(l.detail)} →</span></button>`;
+      toast.innerHTML = `<button onclick="openSignal('${l.ref}')">${I("shield-alert")}<span>${esc(kind[l.kind])} · ${who(person(l.customer))}<br>${esc(logDetail(l))} →</span></button>`;
       toast.style.pointerEvents = "auto";
       clearTimeout(timer);
       timer = setTimeout(() => (toast.innerHTML = ""), 5000);
@@ -773,7 +875,7 @@ async function perform(op, d = {}, f) {
       return;
     }
     if (answer.ref) inspectTx(answer.ref);
-    else msg("Изменения сохранены");
+    else msg(t("Изменения сохранены", "Changes saved"));
   } catch (e) {
     if (f && f.isConnected) f.querySelector(".error").textContent = e.message;
     else msg(e.message);

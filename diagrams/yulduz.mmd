@@ -1,41 +1,28 @@
-classDiagram
-class AccountFactory
-class TransactionBuilder
-class BankingFacade
-class AccountAccessProxy
-class FraudHandler
-class TransactionEventManager
-class Transfer
-class Cashback
-class Active
-class Frozen
-class Closed
-class Authenticator
-class Backup
-class ProfileAPI
-class SQLite
-ProfileAPI --> SQLite : profile and events
-ProfileAPI --> Authenticator : TOTP
-ProfileAPI --> Backup : single use code
-ProfileAPI --> Active
-ProfileAPI --> Frozen
-ProfileAPI --> Closed
-ProfileAPI --> Transfer
-ProfileAPI --> Cashback
-Cashback o-- Transfer : wraps
-Transfer --> BankingFacade
-BankingFacade --> AccountFactory
-BankingFacade --> TransactionBuilder
-BankingFacade --> AccountAccessProxy
-BankingFacade --> FraudHandler
-BankingFacade --> TransactionEventManager
-FraudHandler --> FraudHandler : next
-class ReviewCommand
-class CardCommand
-class WebSocketObserver
-class StaffAPI
-StaffAPI --> ReviewCommand : classify
-StaffAPI --> CardCommand : freeze or release
-ReviewCommand --> SQLite : decision history
-CardCommand --> SQLite : card state
-WebSocketObserver --> SQLite : observe revision
+flowchart TB
+ Customer[Customer browser] --> Main[main.py]
+ Staff[Staff console] --> Ops[operations.py]
+ Main --> Auth{factor}
+ Auth --> Authenticator
+ Auth --> Backup
+ Main --> Flow[workflows.py]
+ Ops --> Flow
+ Flow --> Peer[resolve and peer_transfer]
+ Flow --> Top[request_topup and decide_topup]
+ Flow --> Case[report, review and respond]
+ Case --> ReviewCommand
+ Ops --> CardCommand
+ CardCommand --> Change[bank.change]
+ Change --> Active
+ Change --> Frozen
+ Change --> Closed
+ Peer --> Service[bank.transfer]
+ Service --> Transfer
+ Service --> Cashback
+ Cashback --> Transfer
+ Transfer --> BankingFacade
+ Main --> DB[(SQLite)]
+ Flow --> DB
+ Ops --> DB
+ DB -->|log revision| WebSocketObserver
+ WebSocketObserver -->|refresh signal| Staff
+ WebSocketObserver -->|own changes| Customer

@@ -13,7 +13,7 @@ A customer sends a transfer from a phone. A bank analyst sees a live alert on a 
 
 ## Features
 
-- **Accounts and cards.** Manage debit, credit and multi-currency cards. Freeze a card, check its status and review receipts.
+- **Accounts and cards.** New customers and guests start with a debit card ($15,000) and a credit card ($2,500). Select **My cards → Open card** to add a debit, credit or multi-currency card with a zero balance. The demo also includes a multi-currency card and a frozen debit card. Freeze a card, check its status and review receipts.
 - **Transfers.** Move funds between your own cards or send USD to another profile by login or 12-digit number. Both customers see the same transaction reference.
 - **Top-ups.** Request a credit to an active card. Staff can approve it or decline with a reason.
 - **Sign-in.** Registered customers can enable authenticator-based MFA and save a single-use backup code. Phone guests have a separate sign-in flow.
@@ -72,13 +72,15 @@ python3.12 -m venv .venv
 | [Staff](http://127.0.0.1:8012/admin) | On first launch, create the Super Admin with a login of at least 3 characters and a password of at least 8. There is no shared password. |
 | [Presentation](http://127.0.0.1:8012/admin#presentation) | Sign in as Super Admin to open the 12-slide walkthrough and print it to PDF. |
 
-The customer interface supports English and Russian. The staff console is in Russian. Customer and staff accounts are separate. Stop the server with `Ctrl+C`. Restart with the last command for your OS.
+Both interfaces support English and Russian. Use the EN or RU button to switch languages. The browser remembers your choice. Customer and staff accounts are separate. Stop the server with `Ctrl+C`. Restart with the last command for your OS.
 
 ## Live demo
 
 For one computer, keep `--local` and open the customer and staff pages. For two customer profiles, use separate browser profiles or a private window.
 
-**To add a phone**, stop the server, connect both devices to the same trusted Wi-Fi and run the last command again **without** `--local`. In the staff console, open Monitoring (Мониторинг), enable sound if desired and scan the join QR code. The terminal also prints the phone URL ending in `/join`. Enter fictional guest details. Staff access stays on the host computer.
+**To add a phone**, stop the server, connect both devices to the same trusted Wi-Fi and run the last command again **without** `--local`. In the staff console, open Monitoring (Мониторинг), enable sound if desired, then click the QR icon in the toolbar and scan the code. The terminal also prints the phone URL ending in `/join`. Enter fictional guest details. Staff access stays on the host computer.
+
+Monitoring groups transfer attempts over 7 or 30 days and excludes top-ups from both charts. Staff decisions take precedence over automatic labels. Scores of 70 or more indicate high risk. Scores of 50–69 and customer reports indicate suspicion. Only a staff decision confirms fraud. The amount at risk includes suspicious and high-risk attempts, even if declined. Critical alerts show the latest three distinct transfers with high risk, confirmed fraud or critical case priority across the available log, excluding cleared cases.
 
 | Step | Action | Expected result |
 | --- | --- | --- |
@@ -146,3 +148,11 @@ The [test suite](tests) covers pattern behavior, API integration, roles, live ev
 Use [Issues](https://github.com/kingofthekingss/Yulduz-Bank/issues) for non-sensitive questions. See [Contributing](CONTRIBUTING.md) for the review checklist.
 
 Yulduz Bank extends the [original course project](https://github.com/Tarlimo/online-banking-fraud-detection/tree/dbbcb4bb3cf1ea9550c37ec4f5d21bcc52ec15e5). The interface bundles [Manrope](static/ui/MANROPE-LICENSE) and [Lucide](static/ui/LUCIDE-LICENSE) under their respective licenses.
+
+## Course materials
+
+See the [workflow map](diagrams/yulduz.mmd), [class overview](diagrams/class_diagram.png), [peer transfer](diagrams/sequence_diagram.png) and [funding and review sequences](diagrams/review.png). Editable Mermaid sources are in [diagrams](diagrams).
+
+With the project environment activated, run `python -m scripts.pattern_demo` or select **Terminal → Run Build Task → Yulduz Bank: Pattern demo** in VS Code. Run `python -m pytest -q` for the full suite.
+
+Run `python scripts/generate_report.py` to regenerate the review draft at `report/Final_Report_Online_Banking.docx`. It reads the diagram images and code excerpts from this checkout. Save manual edits separately before rebuilding. The report and slides remain local.

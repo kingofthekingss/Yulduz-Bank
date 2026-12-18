@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor Customer
+    participant API as FastAPI
+    participant Flow as workflows.py
+    participant DB as SQLite
+    actor Staff
+    Customer->>API: Request top-up
+    API->>Flow: request_topup
+    Flow->>DB: Record pending request
+    Staff->>API: Approve or reject
+    API->>Flow: decide_topup
+    alt Already decided
+        Flow-->>API: HTTP 409
+    else Approved and active
+        Flow->>DB: Record credit once
+    else Rejected
+        Flow->>DB: Record reason without credit
+    end
+    Customer->>API: Report a transfer
+    API->>Flow: report and ensure_case
+    Staff->>API: Assign case and ask question
+    API->>Flow: review with current version
+    Flow->>DB: ReviewCommand and case history
+    Customer->>API: Reply
+    API->>Flow: respond
+    Flow->>DB: Resume investigation
+    Staff->>API: Submit classification and close case
+    API->>Flow: review
+    Flow->>DB: Record final decision

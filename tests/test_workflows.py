@@ -119,8 +119,9 @@ def test_topups(users):
     post(staff, "/desk/topup", login="alina", ref=ref, status="rejected", reason="test")
     assert me(a)["topups"][0]["reason"] == "test"
     assert me(a)["cards"]["DEB-1001"]["balance"] == 15060.25
+    post(a, "/api/state", id="DEB-1001", action="freeze")
     assert (
-        a.post("/api/topup", json=dict(card="DEB-9999", amount=10)).status_code == 400
+        a.post("/api/topup", json=dict(card="DEB-1001", amount=10)).status_code == 400
     )
 
 
