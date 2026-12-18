@@ -1,0 +1,35 @@
+sequenceDiagram
+    actor Sender
+    participant API as FastAPI
+    participant Flow as workflows.py
+    participant Bank as bank.transfer
+    participant Core as BankingFacade
+    participant DB as SQLite
+    participant WS as WebSocketObserver
+    actor Staff
+    Sender->>API: Confirm USD transfer and routing number
+    API->>DB: BEGIN IMMEDIATE
+    API->>Flow: peer_transfer and resolve
+    alt Routing number changed
+        Flow-->>API: Conflict
+        API->>DB: Roll back
+        API-->>Sender: HTTP 409
+    else Recipient confirmed
+        Flow->>Bank: Use temporary destination alias
+        Bank->>Core: execute_transfer
+        Core->>Core: Build transaction and check proxy access
+        opt Access granted
+            Core->>Core: Run handlers until first failure or completion
+        end
+        Core-->>Bank: Decision and trace
+        Bank-->>Flow: Transfer result
+        opt Approved
+            Flow->>DB: Save recipient credit and matching receipt
+        end
+        API->>DB: Save sender and log decision
+        API->>DB: Commit
+        API-->>Sender: Receipt
+        WS->>DB: Check log revision
+        WS-->>Staff: Signal change
+        Staff->>API: Refresh authorized data
+    end

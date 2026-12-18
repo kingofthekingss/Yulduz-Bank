@@ -1,0 +1,38 @@
+erDiagram
+    profiles ||--o{ sessions : opens
+    profiles ||--o{ routes : owns
+    profiles ||--o{ cases : reports
+    profiles ||--o{ devices : uses
+    staff ||--o{ desk : opens
+    profiles {
+        text login PK
+        text data
+    }
+    sessions {
+        text id PK
+        text login
+        real expires
+    }
+    routes {
+        text number PK
+        text login
+        text card
+    }
+    cases {
+        integer id PK
+        text ref UK
+        text customer
+        text data
+    }
+    staff {
+        text name PK
+        text role
+    }
+    desk {
+        text id PK
+        text name
+    }
+    devices {
+        text login
+        text device
+    }

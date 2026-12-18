@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph Clients
+        Phone[Guest phone]
+        Browser[Registered customer]
+        Desk[Staff console on host]
+    end
+    subgraph Server
+        Main[Customer API · main.py]
+        Ops[Staff API · operations.py]
+        Flow[Profile and case workflows]
+        Bank[Card and transfer services]
+        Facade[BankingFacade]
+        Events[WebSocketObserver]
+    end
+    Phone --> Main
+    Browser --> Main
+    Desk --> Ops
+    Main --> Flow
+    Ops --> Flow
+    Flow --> Bank
+    Main --> Bank
+    Bank --> Facade
+    Main --> DB[(SQLite)]
+    Ops --> DB
+    Flow --> DB
+    DB -. revision .-> Events
+    Events -. refresh .-> Desk
+    Events -. refresh .-> Browser
+    Events -. refresh .-> Phone

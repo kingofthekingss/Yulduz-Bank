@@ -1,0 +1,54 @@
+classDiagram
+    AccountInterface <|-- Account
+    AccountInterface <|-- AccountAccessProxy
+    AccountAccessProxy --> Account : protects
+    Account <|-- DebitAccount
+    Account <|-- CreditAccount
+    Account <|-- MultiCurrencyAccount
+    AccountFactory <|-- DebitAccountFactory
+    AccountFactory <|-- CreditAccountFactory
+    AccountFactory <|-- MultiCurrencyAccountFactory
+    DebitAccountFactory ..> DebitAccount : creates
+    CreditAccountFactory ..> CreditAccount : creates
+    MultiCurrencyAccountFactory ..> MultiCurrencyAccount : creates
+    Cashback o-- Transfer : wraps
+    Transfer --> BankingFacade : execute_transfer
+    BankingFacade ..> AccountFactory
+    BankingFacade ..> AccountAccessProxy
+    BankingFacade ..> TransactionBuilder
+    TransactionBuilder ..> Transaction : builds
+    BankingFacade --> FraudHandler
+    FraudHandler --> FraudHandler : next
+    FraudHandler <|-- BalanceCheckHandler
+    FraudHandler <|-- AmountLimitHandler
+    FraudHandler <|-- GeoLocationHandler
+    FraudHandler <|-- DeviceAndTimeHandler
+    BankingFacade --> TransactionEventManager
+    TransactionEventManager o-- NotificationObserver
+    NotificationObserver <|-- SMSNotificationObserver
+    NotificationObserver <|-- EmailNotificationObserver
+    NotificationObserver <|-- SecurityTeamObserver
+    class Authenticator {
+      +verify(c,u,code)
+    }
+    class Backup {
+      +verify(c,u,code)
+    }
+    class Active {
+      +transition(card,action)
+    }
+    class Frozen {
+      +transition(card,action)
+    }
+    class Closed {
+      +transition(card,action)
+    }
+    class ReviewCommand {
+      +execute(c,req,actor,login,w)
+    }
+    class CardCommand {
+      +execute(c,req,actor,login,w)
+    }
+    class WebSocketObserver {
+      +run()
+    }
