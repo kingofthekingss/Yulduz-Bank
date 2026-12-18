@@ -883,6 +883,52 @@ function security() {
     reported = events.filter((e) => e.reported);
   return `<div class="third">${[t("Одобрено", "Approved"), t("Отклонено", "Blocked"), t("Сумма отклонённых", "Blocked volume")].map((s, i) => panel("<p>" + s + '</p><div class="num">' + [events.length - blocked.length, blocked.length, money(blocked.reduce((v, e) => v + e.transaction.amount, 0))][i] + "</div>")).join("")}</div><div class="duo gap">${panel(head(t("Отклонённые переводы", "Blocked transfers")) + (blocked.map(row).join("") || empty()))}<div class="stack">${panel(head(t("Защита входа", "Login protection")) + '<p class="gap">' + (me.otp ? t("2FA включена", "2FA enabled") : t("2FA выключена", "2FA disabled")) + "</p>" + link("settings", t("Настроить", "Manage"), "settings"))}${panel(head(t("На проверке", "Flagged")) + (reported.map(row).join("") || empty()))}</div></div>`;
 }
+// Stored notifications include Russian labels. Translate only system fields,
+// leaving names, staff questions, rejection reasons and IDs untouched.
+const inboxLabels = new Map([
+  ["Перевод выполнен", "Transfer completed"],
+  ["Перевод отклонён", "Transfer declined"],
+  ["Поступление", "Incoming transfer"],
+  ["Заявка на пополнение", "Top-up request"],
+  ["Пополнение одобрено", "Top-up approved"],
+  ["Пополнение отклонено", "Top-up declined"],
+  ["Вход с нового устройства", "Sign-in from a new device"],
+  ["Ответ передан сотруднику", "Reply sent to staff"],
+  ["Подтверждено мошенничество", "Fraud confirmed"],
+  ["Проверка завершена, нарушений нет", "Review complete, no issues found"],
+  ["Ложное срабатывание", "False positive"],
+  ["Высокий риск, идёт проверка", "High risk, under review"],
+  ["Операция на проверке", "Transfer under review"],
+]);
+const inboxStatuses = new Map([
+  ["Карта заморожена", "Card frozen"],
+  ["Карта разморожена", "Card unfrozen"],
+  ["Карта закрыта", "Card closed"],
+  ["Приостановлена службой безопасности", "Card suspended by the security team"],
+  ["Карта разблокирована", "Card unlocked"],
+  ["Открыто", "Open"],
+  ["В работе", "In progress"],
+  ["Ждём клиента", "Awaiting customer reply"],
+  ["Мошенничество", "Fraud"],
+  ["Ложное срабатывание", "False positive"],
+  ["Закрыто", "Closed"],
+]);
+
+function inboxText(raw) {
+  if (ru || !raw) return raw;
+  const parts = raw.split(" · ");
+  const label = parts[0];
+  if (inboxLabels.has(label)) {
+    parts[0] = inboxLabels.get(label);
+    if (label === "Перевод выполнен" && parts[2])
+      parts[2] = parts[2].replace(/^зачислено на /, "credited to ");
+  } else if (parts.length > 1 && inboxStatuses.has(parts[1])) {
+    parts[0] = label.replace(/^Проверка перевода /, "Transfer review ");
+    parts[1] = inboxStatuses.get(parts[1]);
+  }
+  return parts.join(" · ");
+}
+
 function notifications() {
   return panel(
     head(
@@ -905,7 +951,7 @@ function notifications() {
       (me.inbox || [])
         .map(
           (n) =>
-            `<button class="item" ${n.ref ? "onclick=\"receipt('" + n.ref + "')\"" : ""}><span class="ico">${I(n.read ? "mail-open" : "bell")}</span><div class="grow">${esc(n.text)}<small>${date(n.stamp)}</small></div>${n.read ? "" : '<span class="pill">●</span>'}</button>`,
+            `<button class="item" ${n.ref ? "onclick=\"receipt('" + n.ref + "')\"" : ""}><span class="ico">${I(n.read ? "mail-open" : "bell")}</span><div class="grow">${esc(inboxText(n.text))}<small>${date(n.stamp)}</small></div>${n.read ? "" : '<span class="pill">●</span>'}</button>`,
         )
         .join("") +
       '<div class="divider"></div><h3>' +
@@ -1322,7 +1368,7 @@ function watchCustomer() {
       refresh();
     }
     if (updateReceipt && !lock) receipt(ref);
-    if (changed) msg(note.text);
+    if (changed) msg(inboxText(note.text));
   };
   ws.onclose = (e) => {
     if (!me) return;

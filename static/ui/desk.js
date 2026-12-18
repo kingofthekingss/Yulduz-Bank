@@ -802,6 +802,66 @@ function changeRole(k, role) {
     perform("role", { name: decodeURIComponent(k), role });
   else mount();
 }
+const scenarioNames = {
+  normal: t("Обычный перевод", "Normal Transfer"),
+  balance: t("Недостаточно средств", "Insufficient Funds"),
+  limit: t("Превышение лимита", "Limit Exceeded"),
+  foreign: t("Рискованный IP", "High-Risk IP"),
+  night: t("Ночь и новое устройство", "Night + New Device"),
+};
+
+function quickScenarios() {
+  const options = Object.entries(scenarioNames)
+    .map(([key, name]) => btn(name, "runScenarios('" + key + "')"))
+    .join("");
+  const runAll = btn(t("Запустить все сценарии", "Run All Scenarios"),
+    "runScenarios('all')", "play", "btn");
+  return panel(
+    '<div class="between wrap"><h2>' + t("Быстрые сценарии", "Quick scenarios") +
+    "</h2>" + runAll + "</div><p>" +
+    t("Каждый запуск начинается с $15 000. Лимит перевода — $10 000, ночной порог — $500. Балансы и история не меняются.",
+      "Each run starts with $15,000, a $10,000 transfer limit and a $500 night threshold. Balances and history stay unchanged.") +
+    '</p><div class="scenario-options">' + options +
+    '</div><div id="scenario-results" aria-live="polite"></div>',
+  );
+}
+
+function scenarioResult(e, expanded) {
+  const p = e.fraud_pipeline;
+  const status = e.approved ? t("Одобрено", "Approved") : t("Отклонено", "Declined");
+  const steps = p.steps.map((s) => step(
+    esc(s.handler_name),
+    (s.status === "PASS" ? t("Пройдено", "Passed") : reason(e)) +
+      " · " + t("Риск", "Risk") + " " + s.risk_score,
+    s.status === "PASS",
+  )).join("");
+  return `<details class="scenario-result" ${expanded ? "open" : ""}>
+    <summary><span>${scenarioNames[e.scenario]} · ${money(e.amount)}</span>
+      ${badge(status, e.approved ? "" : "bad")}
+      ${badge(t("Риск · ", "Risk score · ") + p.total_risk_score, "warn")}
+      <small>${reason(e)}${p.blocked_by ? " · " + esc(p.blocked_by) : ""}</small>
+    </summary>${steps}</details>`;
+}
+
+async function runScenarios(scenario) {
+  const output = $("#scenario-results");
+  if (!output || output.getAttribute("aria-busy") === "true") return;
+  const buttons = output.closest("section").querySelectorAll("button");
+  buttons.forEach((b) => b.disabled = true);
+  output.setAttribute("aria-busy", "true");
+  output.textContent = t("Проверяем переводы…", "Checking transfers…");
+  try {
+    const results = await deskCall("scenarios", {scenario});
+    output.innerHTML = results.map((e) => scenarioResult(e, results.length === 1)).join("");
+    refresh();
+  } catch (e) {
+    output.textContent = e.message;
+  } finally {
+    output.setAttribute("aria-busy", "false");
+    buttons.forEach((b) => b.disabled = false);
+  }
+}
+
 function simulator() {
   me = {
     ...person("demo"),
@@ -811,7 +871,10 @@ function simulator() {
   cards = Object.values(me.cards);
   events = me.events;
   return (
-    t('<div class="hint">Операции выполняются только в профиле demo. ', "<div class=\"hint\">Transactions affect only the demo profile. ") +
+    quickScenarios() +
+    '<br><div class="hint">' +
+    t("Ручной перевод меняет данные профиля demo и использует текущие лимиты. ",
+      "Manual transfers use the current rules and update the demo profile. ") +
     btn(t("Выпустить карту", "Issue card"), "addCard()", "plus", "link") +
     "</div><br>" +
     transfers()

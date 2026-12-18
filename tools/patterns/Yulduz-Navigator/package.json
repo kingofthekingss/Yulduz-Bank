@@ -1,0 +1,10 @@
+{
+  "name":"yulduz-navigator","displayName":"Yulduz Bank Patterns","publisher":"yulduz-local",
+  "version":"1.0.0","engines":{"vscode":"^1.90.0"},"main":"./extension.js",
+  "activationEvents":["onStartupFinished"],
+  "contributes":{
+    "viewsContainers":{"activitybar":[{"id":"yulduz-bank","title":"Patterns","icon":"patterns.svg"}]},
+    "views":{"yulduz-bank":[{"id":"yulduz.patterns","name":"Design Patterns"}]},
+    "commands":[{"command":"yulduz.showPatterns","title":"Yulduz Bank: Show Patterns"}]
+  }
+}

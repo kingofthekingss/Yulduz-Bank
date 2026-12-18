@@ -1,0 +1,8 @@
+{
+  "folders": [{ "name": "Yulduz-Bank", "path": "../.." }],
+  "settings": {
+    "workbench.startupEditor": "none",
+    "workbench.sideBar.location": "left",
+    "editor.minimap.enabled": false
+  }
+}

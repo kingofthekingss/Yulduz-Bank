@@ -228,3 +228,32 @@ dialog {
   margin-top: 4px;
   font-size: 19px;
 }
+
+.scenario-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.scenario-options button {
+  flex: 1 1 auto;
+}
+#scenario-results:not(:empty) {
+  margin-top: 16px;
+}
+.scenario-result {
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.scenario-result summary {
+  padding: 12px 0;
+}
+.scenario-result summary .pill {
+  margin: 3px 0 3px 8px;
+}
+.scenario-result summary small {
+  display: block;
+  margin-top: 4px;
+}
+.scenario-result[open] {
+  padding-bottom: 12px;
+}

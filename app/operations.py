@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 import qrcode, qrcode.image.svg
 from fastapi import WebSocket, WebSocketDisconnect, HTTPException, Request, Response
 from . import workflows as flows
-from .bank import transfer, change, open_card, owner
+from .bank import transfer, change, open_card, owner, workspace
 
 LAN = os.getenv("YULDUZ_LAN", "")
 PORT = int(os.getenv("YULDUZ_PORT", "8012"))
@@ -290,6 +290,35 @@ class WebSocketObserver:
             connected.pop(ws, None)
 
 
+# Each preset has a fresh in-memory account and the same policy on every run.
+SCENARIOS = {
+    "normal": (500, {}),
+    "balance": (20000, {}),
+    "limit": (12500, {}),
+    "foreign": (800, {"foreign": True}),
+    "night": (1200, {"night": True, "new": True}),
+}
+
+
+def run_scenarios(key):
+    require(isinstance(key, str) and (key == "all" or key in SCENARIOS), 400)
+    results = []
+    for name in SCENARIOS if key == "all" else [key]:
+        amount, flags = SCENARIOS[name]
+        result = transfer(
+            workspace("Simulator"), "DEB-1001", "DA", amount, limits=DEFAULT, **flags
+        )
+        results.append(
+            {
+                "scenario": name,
+                "amount": amount,
+                "approved": result["approved"],
+                "fraud_pipeline": result["fraud_pipeline"],
+            }
+        )
+    return results
+
+
 def install(app, conn, ph, password):
     @app.websocket("/live/{area}")
     async def socket(ws: WebSocket, area: str):
@@ -414,6 +443,9 @@ def install(app, conn, ph, password):
                     )
                 log(c, request, actor, "", "ROLE", name + " · " + new)
                 return {}
+            if op == "scenarios":
+                require(role == "super")
+                return run_scenarios(d.get("scenario"))
             if op == "rules":
                 require(role == "super")
                 try:

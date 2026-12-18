@@ -193,6 +193,7 @@ def test_role_limits(client):
     creds = dict(name="analyst", password="unit-only-pass")
     assert a.post("/desk/role", json=dict(**creds, role="security")).is_success
     assert client.post("/desk/login", json=creds).is_success
+    assert client.post("/desk/scenarios", json={"scenario": "all"}).status_code == 403
     assert (
         client.post("/desk/freeze", json=dict(login="demo", id="DEB-1001")).status_code
         == 403
@@ -239,3 +240,45 @@ def test_live(client):
                 update = admin.receive_json()
             assert update["revision"] > start
             assert phone.receive_json()["revision"] > before
+
+
+def test_quick_scenarios(client):
+    staff = setup_staff()
+    assert staff.post("/desk/rules", json={"limit": 200, "night": 50}).is_success
+    before = staff.get("/desk/data").json()
+
+    def run(name):
+        response = staff.post("/desk/scenarios", json={"scenario": name})
+        assert response.is_success
+        return response.json()
+
+    checks = [
+        "BalanceCheckHandler",
+        "AmountLimitHandler",
+        "GeoLocationHandler",
+        "DeviceAndTimeHandler",
+    ]
+    results = run("all")
+    assert [item["scenario"] for item in results] == [
+        "normal",
+        "balance",
+        "limit",
+        "foreign",
+        "night",
+    ]
+    for i, item in enumerate(results):
+        assert item["approved"] is (i == 0)
+        pipeline = item["fraud_pipeline"]
+        assert pipeline["total_risk_score"] == [0, 40, 75, 85, 90][i]
+        assert pipeline["blocked_by"] == (checks[i - 1] if i else None)
+        assert [s["handler_name"] for s in pipeline["steps"]] == checks[: i or 4]
+        (one,) = run(item["scenario"])
+        assert one["fraud_pipeline"]["blocked_by"] == pipeline["blocked_by"]
+
+    after = staff.get("/desk/data").json()
+    for key in ("people", "cases", "revision", "log", "rules"):
+        assert before[key] == after[key]
+    for invalid in ("unknown", None, []):
+        assert (
+            staff.post("/desk/scenarios", json={"scenario": invalid}).status_code == 400
+        )

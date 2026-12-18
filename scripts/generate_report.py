@@ -759,7 +759,7 @@ def build_report() -> None:
     add_body_paragraph(doc, 'Command. CardCommand and ReviewCommand package staff actions. Figure 3 contrasts a funding decision with an investigation. A pending request can be credited once. Repeating the decision produces a conflict. A review carries a version so an outdated form cannot overwrite a later decision.')
     add_figure(doc, ROOT / "diagrams" / "review.png", "Figure 3 — Funding decisions and investigation lifecycle", width_inches=5.4)
     add_body_paragraph(doc, 'The client starts with two cards. For a peer transfer the workflow creates a temporary destination alias. Approval records the recipient credit and a matching receipt in the same database transaction. The browser receives a change signal from WebSocketObserver and requests updated data for its role. This mechanism is separate from transaction notifications inside the facade.')
-    add_body_paragraph(doc, 'The complete pytest suite contains 42 tests. The demonstration selects 15 of them to illustrate the ten patterns. Running the subset helps explain individual decisions. The full suite also checks interactions between components. Neither run measures detection accuracy on real transactions.')
+    add_body_paragraph(doc, 'The complete pytest suite contains 43 tests, including a check that the five quick scenarios leave stored profiles and case records unchanged. The demonstration selects 15 of them to illustrate the ten patterns. Running the subset helps explain individual decisions. The full suite also checks interactions between components. Neither run measures detection accuracy on real transactions.')
 
     # =========================================================================
     # 6. COMPARATIVE ANALYSIS & JUSTIFICATION

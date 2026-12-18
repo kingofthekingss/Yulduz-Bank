@@ -93,6 +93,10 @@ A limit breach is a reason to investigate. It does not prove fraud. To demonstra
 
 If the phone cannot connect, check that the terminal printed a LAN address, both devices can communicate and the firewall permits Python on the private network. After a Wi-Fi change, scan the new QR code. Guest sessions last up to eight hours. Signing in as a new guest creates a new profile.
 
+### Quick scenarios
+
+As Super Admin, open **Simulator → Run All Scenarios** or select an individual example. Each scenario starts with a fresh $15,000 debit account and the default limits. Expand a result to see the score and the checks in order. The five examples cover approval, insufficient funds, the transfer limit, a high-risk IP and a new device at night. Quick runs leave balances and history unchanged. Manual transfers use the current rules and update the demo profile.
+
 ## UML and architecture diagrams
 
 Browse the [diagram files](diagrams) or see how the [ten design patterns](docs/architecture.md#ten-gof-patterns) map to the code. Expand any section to view its diagram.
@@ -431,6 +435,10 @@ erDiagram
 | [legacy](legacy) · [diagrams](diagrams) | Original implementation and design references |
 
 ## Tests
+
+[Browse all ten patterns](PATTERNS.md) in slide order. On macOS, open [Open-Patterns.command](tools/patterns/Open-Patterns.command) from a local checkout to start the VS Code pattern navigator. Select a pattern to open the matching Python implementation.
+
+Run `node --test tests/inbox.test.cjs` to check English and Russian inbox messages and live alerts.
 
 With the project environment activated, run `python -m scripts.pattern_demo` or select **Terminal → Run Build Task → Yulduz Bank: Pattern demo** in VS Code.
 
