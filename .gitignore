@@ -13,9 +13,11 @@ node_modules/
 !.vscode/tasks.json
 .idea/
 
-# Local course deliverables (kept locally, not tracked in Git)
+# Keep local drafts and slides out of version control
 presentation/
-report/
+/report/*
+!/report/Yulduz-Report.pdf
+!/report/Yulduz-Report.docx
 yulduz.sqlite3*
 
 # Local settings and simulation data

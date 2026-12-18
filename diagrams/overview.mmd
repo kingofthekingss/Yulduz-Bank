@@ -1,0 +1,10 @@
+flowchart LR
+    Customer[Customer browser] --> API[FastAPI]
+    Staff[Local staff console] --> API
+    API --> Bank[Banking facade and fraud rules]
+    API --> Cases[Transfers and case management]
+    Cases --> Bank
+    API --> DB[(SQLite)]
+    DB -. revision .-> Live[WebSocket observer]
+    Live -. refresh .-> Customer
+    Live -. refresh .-> Staff

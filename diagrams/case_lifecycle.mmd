@@ -1,0 +1,11 @@
+stateDiagram-v2
+    [*] --> Open: Alert or report
+    Open --> Investigating: Assign
+    Investigating --> Waiting: Ask sender
+    Waiting --> Investigating: Sender replies
+    Investigating --> Fraud: Confirmed fraud
+    Investigating --> FalsePositive: Rule triggered in error
+    Investigating --> Closed: Normal activity
+    Fraud --> Closed: Record decision
+    FalsePositive --> Closed: Record decision
+    Closed --> Investigating: Reopen
