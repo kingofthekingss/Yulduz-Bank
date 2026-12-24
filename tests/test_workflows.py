@@ -66,7 +66,12 @@ def test_peer(users):
         )
         == 1
     )
+    before = me(a)["revision"]
     post(b, "/api/report", id=ref)
+    sender = me(a)
+    assert sender["revision"] > before
+    assert sender["cases"][ref]["status"] == "open"
+    assert sender["events"][0]["reported"]
     assert ref in snapshot(staff)["cases"]
     n = me(a)["numbers"]["CRD-2001"]
     post(

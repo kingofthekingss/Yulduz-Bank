@@ -303,6 +303,9 @@ def report(c, req, login, w, e):
     update_case(
         c, case, "Клиент", "Жалоба получателя" if e.get("mirror") else "Жалоба клиента"
     )
+    if e.get("mirror"):
+        # The report itself advances only the recipient's live revision.
+        ops.log(c, req, login, subject, "CASE_NOTICE", STATES[case["status"]], ref)
 
 
 def review(c, req, actor, login, w, e, d):

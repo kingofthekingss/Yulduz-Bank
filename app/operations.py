@@ -253,7 +253,7 @@ class WebSocketObserver:
             while True:
                 with self.conn() as c:
                     if self.desk:
-                        s = staff(c, ws)
+                        staff(c, ws)
                         name = None
                     else:
                         row = c.execute(

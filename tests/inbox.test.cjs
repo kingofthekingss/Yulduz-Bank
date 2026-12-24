@@ -49,3 +49,23 @@ test("System labels change without translating customer or staff input", () => {
     ["Ответ передан сотруднику", "Reply sent to staff"],
   ]) assert.equal(ctx.inboxText(input), expected);
 });
+
+test("A recipient report refreshes the open receipt without an inbox message", async () => {
+  const {ctx} = customerUI("en");
+  vm.runInContext(`
+    me = {login: "demo", revision: 1, cases: {}};
+    cards = [];
+    dlg.open = true;
+    dlg.dataset.receipt = "TXN-1";
+    api = async () => ({
+      login: "demo", revision: 2, cases: {"TXN-1": {version: 1}},
+      cards: {}, events: [], inbox: []
+    });
+    WebSocket = class { constructor() { window.socket = this; } };
+    draw = () => {};
+    receipt = id => { window.updated = id; };
+    watchCustomer();
+  `, ctx);
+  await ctx.window.socket.onmessage({data: '{"revision":2}'});
+  assert.equal(ctx.window.updated, "TXN-1");
+});

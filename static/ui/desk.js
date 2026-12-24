@@ -84,6 +84,7 @@ const kind = {
 function logDetail(event) {
   const raw = event.detail || "";
   if (ru) return raw;
+  if (event.kind === "CASE_NOTICE") return inboxStatuses.get(raw) ?? raw;
   if (event.kind === "REPORT" && raw === "Клиент сообщил о подозрительной операции")
     return "Customer reported a suspicious transfer";
   if (event.kind === "ANSWER" && raw === "Ответ клиента") return kind.ANSWER;

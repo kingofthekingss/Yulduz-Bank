@@ -1345,7 +1345,6 @@ function watchCustomer() {
     const updateReceipt =
       dlg.open &&
       ref &&
-      note?.ref === ref &&
       me.cases?.[ref]?.version !== fresh.cases?.[ref]?.version;
     me = fresh;
     cards = Object.values(me.cards);
